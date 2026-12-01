@@ -1,0 +1,2737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salary Calculator</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f4fa;
+  --bg-glow: radial-gradient(1100px 420px at 8% -8%, rgb(99 102 241 / .16), transparent 62%), radial-gradient(900px 380px at 100% 0%, rgb(168 85 247 / .11), transparent 58%);
+  --surface: #ffffff; --surface-2: #f4f5fb; --hover: #f7f8fe; --text: #141827; --muted: #5f6880;
+  --border: #e3e6f1; --border-strong: #cdd2e6;
+  --accent: #5b5ef0; --accent-2: #8b5cf6; --accent-ink: #ffffff; --accent-soft: #eceeff;
+  --good: #12805a; --good-soft: #e0f5ec; --bad: #cf3b30; --bad-soft: #fdeceb; --warn: #a15c00; --warn-soft: #fff1d6;
+  --off: #f6f7fc;
+  --radius: 16px; --radius-sm: 11px;
+  --shadow-sm: 0 1px 2px rgb(20 24 39 / .06);
+  --shadow: 0 8px 24px rgb(20 24 39 / .08);
+  --shadow-lg: 0 20px 56px rgb(20 24 39 / .20);
+  --ring: 0 0 0 3px rgb(91 94 240 / .28);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0b0d16;
+    --bg-glow: radial-gradient(1100px 420px at 8% -8%, rgb(99 102 241 / .20), transparent 62%), radial-gradient(900px 380px at 100% 0%, rgb(168 85 247 / .13), transparent 58%);
+    --surface: #141726; --surface-2: #1b1f33; --hover: #191d31; --text: #eef0fb; --muted: #9ba4c0;
+    --border: #262b44; --border-strong: #363c5e;
+    --accent: #8083ff; --accent-2: #a78bfa; --accent-ink: #0b0d16; --accent-soft: #22264a;
+    --good: #4fd1a1; --good-soft: #12332a; --bad: #ff7d72; --bad-soft: #3a1b1d; --warn: #f0b45c; --warn-soft: #3a2c12;
+    --off: #11142a;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / .4);
+    --shadow: 0 8px 24px rgb(0 0 0 / .35);
+    --shadow-lg: 0 20px 56px rgb(0 0 0 / .6);
+    --ring: 0 0 0 3px rgb(128 131 255 / .35);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0d16;
+  --bg-glow: radial-gradient(1100px 420px at 8% -8%, rgb(99 102 241 / .20), transparent 62%), radial-gradient(900px 380px at 100% 0%, rgb(168 85 247 / .13), transparent 58%);
+  --surface: #141726; --surface-2: #1b1f33; --hover: #191d31; --text: #eef0fb; --muted: #9ba4c0;
+  --border: #262b44; --border-strong: #363c5e;
+  --accent: #8083ff; --accent-2: #a78bfa; --accent-ink: #0b0d16; --accent-soft: #22264a;
+  --good: #4fd1a1; --good-soft: #12332a; --bad: #ff7d72; --bad-soft: #3a1b1d; --warn: #f0b45c; --warn-soft: #3a2c12;
+  --off: #11142a;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / .4);
+  --shadow: 0 8px 24px rgb(0 0 0 / .35);
+  --shadow-lg: 0 20px 56px rgb(0 0 0 / .6);
+  --ring: 0 0 0 3px rgb(128 131 255 / .35);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--bg-glow); }
+body {
+  background: var(--bg); color: var(--text);
+  font: 14px/1.5 "Inter", "Segoe UI Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  -webkit-font-smoothing: antialiased; min-height: 100vh;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 22px 18px 64px; }
+svg.ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- header ---------- */
+header.top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-bottom: 18px;
+  padding: 14px 16px; border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px);
+  background: var(--surface); box-shadow: var(--shadow-sm);
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.logo {
+  width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; flex: none;
+  font-size: 22px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 6px 16px rgb(99 102 241 / .38);
+}
+header.top h1 { font-size: 19px; margin: 0; letter-spacing: -.02em; line-height: 1.2; }
+header.top .sub { color: var(--muted); font-size: 12.5px; max-width: 560px; }
+.clock { text-align: right; line-height: 1.15; padding: 0 6px; }
+.clock b { display: block; font-size: 19px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.clock span { font-size: 12px; color: var(--muted); }
+h2 { font-size: 15px; margin: 0 0 10px; letter-spacing: -.01em; }
+.grow { flex: 1 1 auto; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* ---------- buttons ---------- */
+button {
+  font: inherit; font-weight: 550; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  padding: 8px 13px; border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  box-shadow: var(--shadow-sm); transition: border-color .15s, background .15s, transform .08s, box-shadow .15s;
+}
+button:hover:not(:disabled) { border-color: var(--accent); background: var(--hover); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .45; cursor: default; box-shadow: none; }
+button.primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink); border-color: transparent;
+  box-shadow: 0 6px 16px rgb(99 102 241 / .32);
+}
+button.primary:hover:not(:disabled) { filter: brightness(1.07); background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+button.danger { color: var(--bad); }
+button.danger:hover:not(:disabled) { border-color: var(--bad); background: var(--bad-soft); }
+button.icon { padding: 4px 9px; line-height: 1.2; color: var(--muted); box-shadow: none; }
+button.icon-btn { width: 38px; height: 38px; padding: 0; }
+button.now { padding: 4px 9px; font-size: 12px; box-shadow: none; color: var(--accent); }
+button.link { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; font-size: inherit; box-shadow: none; display: inline; font-weight: 500; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: none; box-shadow: var(--ring); border-color: var(--accent); }
+
+/* ---------- inputs ---------- */
+input, select {
+  font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm); padding: 8px 10px; min-width: 0; transition: border-color .15s, box-shadow .15s;
+}
+input:hover:not(:disabled) { border-color: var(--accent); }
+input:disabled, select:disabled { opacity: .5; }
+input.hours { width: 130px; text-align: right; }
+#sumTable th, #hrsTable th { white-space: normal; line-height: 1.2; vertical-align: bottom; }
+#sumTable td.check { white-space: normal; max-width: 150px; }
+#hrsTable input.hours { width: 96px; padding-top: 6px; padding-bottom: 6px; font-size: 13px; }
+.adv-btn { flex-direction: column; align-items: flex-end; gap: 1px; min-width: 84px; padding: 5px 10px; font-size: 13px; line-height: 1.15; box-shadow: none; border-style: dashed; border-color: var(--border-strong); background: transparent; }
+.adv-btn.has { border-style: solid; background: var(--surface); }
+.adv-btn b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.adv-btn small { font-size: 10.5px; font-weight: 500; color: var(--muted); }
+.adv-btn .add { color: var(--accent); font-weight: 600; }
+.adv-btn:hover:not(:disabled) small { color: var(--accent); }
+.stat .adv-btn.big { align-items: flex-start; margin-top: 3px; padding: 4px 10px; min-width: 0; }
+.stat .adv-btn.big b { font-size: 18px; }
+.adv-form { display: grid; grid-template-columns: 140px minmax(0, 1fr) 160px; gap: 10px 12px; align-items: end; }
+.adv-form .note, .adv-form button { grid-column: 1 / -1; }
+.adv-form button { justify-self: start; }
+.adv-other { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.adv-other button { padding: 4px 10px; font-size: 12.5px; box-shadow: none; }
+.adv-msg { min-height: 18px; margin-top: -4px; font-size: 13px; font-weight: 600; color: var(--good); }
+.adv-msg.err { color: var(--bad); }
+.adv-scroll { max-height: 250px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+table.adv-list { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.adv-list th, table.adv-list td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+table.adv-list td.n { white-space: normal; color: var(--muted); }
+table.adv-list .num { text-align: right; }
+table.adv-list tfoot td { font-weight: 700; border-bottom: 0; background: var(--surface-2); }
+.adv-net { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: 13px; color: var(--muted); }
+.adv-net b { color: var(--text); }
+.adv-net .net b { color: var(--accent); font-size: 15px; }
+@media (max-width: 560px) { .adv-form { grid-template-columns: 1fr 1fr; } .adv-form .adv-month { grid-column: 1 / -1; order: -1; } }
+.stat .sub { color: var(--muted); font-size: 11.5px; font-weight: 500; margin-top: 2px; }
+.stat.hl .sub { color: color-mix(in srgb, var(--accent-ink) 78%, transparent); }
+input.invalid { border-color: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 22%, transparent); }
+input::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
+input[type="number"] { -moz-appearance: textfield; }
+.month, .daynav { display: flex; align-items: center; gap: 4px; }
+.month input, .daynav input { width: 158px; font-weight: 600; }
+.bigdate { font-size: 17px; font-weight: 700; margin-left: 8px; letter-spacing: -.01em; }
+.savestate {
+  flex-basis: 100%; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px;
+  padding: 4px 11px; border-radius: 999px; font-size: 12.5px; background: var(--surface-2); color: var(--muted); width: fit-content;
+}
+.savestate.ok { color: var(--good); background: var(--good-soft); }
+.savestate.bad { color: var(--bad); background: var(--bad-soft); }
+
+/* ---------- action menu (Export) ---------- */
+.dd { position: relative; }
+.dd-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); min-width: 220px; padding: 6px; z-index: 40; display: none;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-lg);
+}
+.dd.open .dd-menu { display: grid; gap: 2px; animation: pop .14s ease-out; }
+.dd-menu button { border: 0; box-shadow: none; justify-content: flex-start; padding: 9px 11px; border-radius: 9px; background: none; font-weight: 500; }
+.dd-menu button:hover { background: var(--accent-soft); }
+.dd-toggle svg { transition: transform .15s; } .dd.open .dd-toggle svg { transform: rotate(180deg); }
+
+/* ---------- tabs ---------- */
+.tabs {
+  display: flex; gap: 4px; padding: 5px; margin-bottom: 18px; overflow-x: auto; width: fit-content; max-width: 100%;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 15px; box-shadow: var(--shadow-sm);
+}
+.tabs button {
+  border: 0; border-radius: 11px; background: none; box-shadow: none; padding: 9px 15px; color: var(--muted); font-weight: 600;
+}
+.tabs button:hover { background: var(--hover); color: var(--text); }
+.tabs button[aria-selected="true"] {
+  color: var(--accent-ink); background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 5px 14px rgb(99 102 241 / .34);
+}
+
+/* ---------- cards, stats, tables ---------- */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.pad { padding: 16px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0 16px; }
+.stat {
+  position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px 14px 12px 16px; box-shadow: var(--shadow-sm);
+}
+.stat::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--border-strong); }
+.stat .k { color: var(--muted); font-size: 12px; font-weight: 500; }
+.stat .v { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; letter-spacing: -.01em; }
+.stat .v.pos { color: var(--good); } .stat .v.neg { color: var(--bad); } .stat .v.warn { color: var(--warn); }
+.stat:has(.v.pos)::before { background: var(--good); } .stat:has(.v.neg)::before { background: var(--bad); } .stat:has(.v.warn)::before { background: var(--warn); }
+.stat.hl { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; box-shadow: 0 10px 26px rgb(99 102 241 / .32); }
+.stat.hl::before { display: none; }
+.stat.hl .k { color: color-mix(in srgb, var(--accent-ink) 78%, transparent); }
+.stat.hl .v { color: var(--accent-ink); font-size: 22px; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); }
+table { border-collapse: separate; border-spacing: 0; width: 100%; }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; white-space: nowrap; }
+th { font-size: 11.5px; color: var(--muted); font-weight: 650; background: var(--surface-2); text-transform: uppercase; letter-spacing: .04em; }
+tbody tr { transition: background .12s; }
+tbody tr:hover td { background: var(--hover); }
+tbody tr:last-child td { border-bottom: 0; }
+tfoot td { font-weight: 700; background: var(--surface-2); border-top: 1px solid var(--border-strong); border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.off td { background: var(--off); }
+tr.off td.day { color: var(--muted); }
+tr.off:hover td { background: var(--hover); }
+.tin { display: flex; align-items: center; gap: 6px; }
+td.ot { font-weight: 700; color: var(--good); }
+.pos { color: var(--good); } .neg { color: var(--bad); } .warn { color: var(--warn); } .muted { color: var(--muted); }
+.note { font-size: 12px; white-space: normal; min-width: 150px; color: var(--muted); }
+.note.warn { color: var(--warn); } .note.neg { color: var(--bad); }
+.rule { color: var(--muted); font-size: 12.5px; margin: 12px 4px 0; max-width: 980px; }
+.banner { background: var(--accent-soft); border-radius: var(--radius-sm); padding: 11px 15px; margin-bottom: 14px; border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); }
+.banner.bad { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+.empty { text-align: center; padding: 44px 16px; color: var(--muted); }
+.form { display: grid; grid-template-columns: 2fr 1.2fr 1.2fr auto; gap: 10px; align-items: end; }
+.calc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.form label, .calc label, dialog label { display: grid; gap: 5px; font-size: 12px; font-weight: 550; color: var(--muted); }
+.form input, .calc input { width: 100%; }
+.result { margin-top: 14px; padding: 14px 16px; border-radius: var(--radius); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); }
+.result .big { font-size: 28px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.result .lines { color: var(--muted); font-size: 13px; margin-top: 6px; display: grid; gap: 2px; }
+
+/* ---------- fancy dropdown (replaces the plain <select>) ---------- */
+select.fs-native, input.fs-native { display: none !important; }
+.fs { position: relative; display: block; min-width: 0; }
+.fs-btn {
+  width: 100%; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 12px; font-weight: 550; text-align: left;
+  border-color: var(--border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);
+}
+.fs-btn .fs-label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.fs-btn svg { color: var(--muted); transition: transform .18s; }
+.fs-btn[aria-expanded="true"] { border-color: var(--accent); box-shadow: var(--ring); }
+.fs-btn[aria-expanded="true"] svg { transform: rotate(180deg); color: var(--accent); }
+.fs-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+.fs[data-v="leave"] .fs-dot, .fs-opt[data-v="leave"] .fs-dot { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 22%, transparent); }
+.fs[data-v="holiday"] .fs-dot, .fs-opt[data-v="holiday"] .fs-dot { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 24%, transparent); }
+.fs[data-v="hourly"] .fs-dot, .fs-opt[data-v="hourly"] .fs-dot { background: var(--accent-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-2) 24%, transparent); }
+.fs.no-dot .fs-dot { display: none; }
+td .fs { width: 128px; }
+/* compact day tables: the whole month fits the screen without sideways scrolling */
+table.compact th, table.compact td { padding: 6px 7px; }
+table.compact td .fs-btn { padding: 6px 9px 6px 10px; font-size: 13px; }
+table.compact .t12 { width: 116px; }
+table.compact .t12-in { padding-top: 6px; padding-bottom: 6px; font-size: 13px; }
+table.compact td.date { font-weight: 650; white-space: normal; line-height: 1.25; min-width: 78px; }
+table.compact td.date .muted { display: block; font-size: 11.5px; font-weight: 500; }
+table.compact td.note { min-width: 130px; max-width: 280px; }
+@media (min-width: 1024px) {
+  #attBody .tablewrap { overflow: visible; }
+  #attTable thead th { position: sticky; top: 0; z-index: 3; }
+  #attTable thead th:first-child { border-top-left-radius: var(--radius); }
+  #attTable thead th:last-child { border-top-right-radius: var(--radius); }
+  #attTable tfoot td:first-child { border-bottom-left-radius: var(--radius); }
+  #attTable tfoot td:last-child { border-bottom-right-radius: var(--radius); }
+}
+.fs-pill .fs-btn { background: var(--accent-soft); border-color: transparent; color: var(--accent); box-shadow: none; }
+.fs-pill[data-v="leave"] .fs-btn { background: var(--good-soft); color: var(--good); }
+.fs-pill[data-v="holiday"] .fs-btn { background: var(--warn-soft); color: var(--warn); }
+.fs-pill[data-v="absent"] .fs-btn { background: var(--bad-soft); color: var(--bad); }
+.fs[data-v="absent"] .fs-dot, .fs-opt[data-v="absent"] .fs-dot { background: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 22%, transparent); }
+.fs-pill .fs-btn svg { color: currentColor; opacity: .7; }
+.fs-btn:disabled { opacity: .5; }
+#empSelect + .fs { min-width: 230px; }
+.fs-menu, .tp-menu {
+  position: fixed; z-index: 80; background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: var(--shadow-lg); padding: 6px; transform-origin: top left; animation: pop .14s ease-out; color: var(--text);
+}
+.fs-menu { max-height: min(340px, 60vh); overflow-y: auto; outline: none; }
+.fs-opt {
+  display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 10px; cursor: pointer; font-weight: 500; user-select: none;
+}
+.fs-opt .fs-check { margin-left: auto; opacity: 0; color: var(--accent); }
+.fs-opt[aria-selected="true"] { font-weight: 650; }
+.fs-opt[aria-selected="true"] .fs-check { opacity: 1; }
+.fs-opt.active, .fs-opt:hover { background: var(--accent-soft); }
+.fs-opt[aria-disabled="true"] { opacity: .45; cursor: default; }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.97); } to { opacity: 1; transform: none; } }
+
+/* ---------- 12-hour time field ---------- */
+.t12 { display: flex; align-items: center; position: relative; width: 132px; }
+.t12-in { width: 100%; padding-right: 34px; font-variant-numeric: tabular-nums; font-weight: 550; }
+.t12-in.invalid { border-color: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 22%, transparent); }
+.t12-btn { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--muted); border-radius: 8px; }
+.t12-btn:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent); }
+.t12-btn:active:not(:disabled) { transform: translateY(-50%) scale(.95); }
+dialog .t12 { width: 100%; }
+.tp-menu { width: 268px; padding: 12px; display: grid; gap: 10px; }
+.tp-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tp-time { white-space: nowrap; font-size: 24px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.tp-time.empty { color: var(--muted); }
+.tp-ampm { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-2); border-radius: 11px; }
+.tp-ampm button { border: 0; box-shadow: none; background: none; padding: 5px 11px; border-radius: 8px; color: var(--muted); font-size: 13px; }
+.tp-ampm button[aria-pressed="true"] { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink); }
+.tp-lbl { font-size: 11px; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: -4px; }
+.tp-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.tp-grid button { padding: 7px 0; border: 0; box-shadow: none; background: var(--surface-2); border-radius: 9px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.tp-grid button:hover { background: var(--accent-soft); color: var(--accent); }
+.tp-grid button[aria-pressed="true"] { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink); }
+.tp-foot { display: flex; gap: 6px; justify-content: space-between; margin-top: 2px; }
+.tp-foot button { padding: 7px 11px; font-size: 13px; box-shadow: none; }
+
+/* ---------- dialogs ---------- */
+dialog {
+  border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg);
+  padding: 0; width: min(580px, calc(100vw - 32px)); animation: pop .18s ease-out;
+}
+dialog::backdrop { background: rgb(8 10 22 / .55); backdrop-filter: blur(3px); }
+dialog .head { padding: 16px 20px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 15px; }
+dialog .body { padding: 18px 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+dialog .body ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+dialog .body p { margin: 0; }
+dialog .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+dialog .foot { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; background: var(--surface-2); border-radius: 0 0 20px 20px; }
+.days { display: flex; flex-wrap: wrap; gap: 6px; }
+.days label {
+  display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;
+  border: 1px solid var(--border-strong); border-radius: 999px; padding: 6px 13px; background: var(--surface); transition: all .15s;
+}
+.days label:hover { border-color: var(--accent); }
+.days label input { position: absolute; opacity: 0; pointer-events: none; width: 0; }
+.days label:has(input:checked) { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink); border-color: transparent; }
+.days label:has(input:focus-visible) { box-shadow: var(--ring); }
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: min(560px, calc(100vw - 32px));
+  background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-size: 13px; font-weight: 500;
+  box-shadow: var(--shadow-lg); white-space: pre-line; z-index: 100; animation: toastIn .22s ease-out;
+}
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------- backups ---------- */
+.bk-hero { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; }
+.bk-hero .shield {
+  width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--good), #1a9bd7); box-shadow: 0 8px 20px rgb(26 155 215 / .3);
+}
+.bk-hero .shield svg { width: 24px; height: 24px; }
+.bk-hero h2 { margin: 0; font-size: 17px; }
+.bk-hero p { margin: 2px 0 0; color: var(--muted); font-size: 13px; max-width: 640px; }
+.bk-folder { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px dashed var(--border-strong); }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; background: var(--accent-soft); color: var(--accent); }
+.pill.auto { background: var(--accent-soft); color: var(--accent); }
+.pill.manual { background: var(--good-soft); color: var(--good); }
+.pill.pre { background: var(--warn-soft); color: var(--warn); }
+
+.protect { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: -4px 0 18px; padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--border); }
+.protect > svg { width: 22px; height: 22px; flex: none; }
+.protect > span { flex: 1 1 320px; }
+.protect.bad { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
+.protect.bad > svg { color: var(--bad); }
+.protect.info { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.protect.info > svg { color: var(--accent); }
+.savestate.warn { color: var(--warn); background: var(--warn-soft); }
+.steps { display: grid; gap: 8px; }
+.step { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+.step .num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--accent-soft); color: var(--accent); flex: none; }
+.step.done .num { background: var(--good-soft); color: var(--good); }
+.step .muted { font-size: 12.5px; margin-top: 2px; }
+.quick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+.quick > div { flex: 1 1 260px; }
+.banner.ok { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 30%, transparent); color: var(--good); font-weight: 600; margin: 0; }
+dialog .body .banner { margin: 0; }
+.hidden { display: none !important; }
+@media (max-width: 720px) {
+  .form { grid-template-columns: 1fr 1fr; }
+  .form .name { grid-column: 1 / -1; }
+  .calc { grid-template-columns: 1fr 1fr; }
+  header.top h1 { font-size: 17px; }
+  .clock { display: none; }
+  dialog .grid2 { grid-template-columns: 1fr; }
+  .bigdate { margin-left: 0; width: 100%; }
+  .tabs button span { display: none; }
+  .tabs button { padding: 10px 13px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* ---------- printed salary sheets: one A4 page per person ---------- */
+@page sheet { size: A4 portrait; margin: 10mm; }
+.print-area { display: none; }
+.print-area.measuring { display: block; position: absolute; left: -10000px; top: 0; visibility: hidden; }
+.print-area { font: 9pt/1.3 "Segoe UI", Inter, system-ui, sans-serif; color: #000; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sheet { width: 190mm; page: sheet; break-after: page; break-inside: avoid; }
+.sheet:last-child { break-after: auto; }
+.sh-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; border-bottom: .6mm solid #000; padding-bottom: 2mm; margin-bottom: 3mm; }
+.sh-title { font-size: 8pt; text-transform: uppercase; letter-spacing: .08em; color: #444; }
+.sh-name { font-size: 17pt; font-weight: 700; line-height: 1.15; }
+.sh-sub { font-size: 8.5pt; color: #333; margin-top: .5mm; }
+.sh-meta { font-size: 8pt; color: #555; text-align: right; white-space: nowrap; }
+.sheet table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+.sheet th { text-align: left; font-size: 7pt; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #333; background: none; border-bottom: .4mm solid #000; padding: 1mm 1.6mm; position: static; }
+.sheet td { padding: .75mm 1.6mm; border-bottom: .2mm solid #d4d4d4; white-space: nowrap; background: none; color: #000; }
+.sheet td.note { white-space: normal; font-size: 7.3pt; color: #444; min-width: 0; max-width: 62mm; }
+.sheet td.num, .sheet th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.sheet tr.off td { background: #f0f0f0; }
+.sheet tr.abs td { color: #b00000; font-weight: 600; }
+.sheet .muted { color: #777; }
+.sheet tfoot td { font-weight: 700; border-top: .4mm solid #000; border-bottom: 0; background: none; }
+.sh-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm 4mm; margin-top: 4mm; padding: 3mm 3.5mm; border: .3mm solid #999; border-radius: 2mm; }
+.sh-sum div { display: flex; flex-direction: column; }
+.sh-sum span { font-size: 7.3pt; color: #555; }
+.sh-sum b { font-size: 10pt; font-variant-numeric: tabular-nums; }
+.sh-sum .neg b { color: #b00000; }
+.sh-sum .total { grid-column: span 2; border-left: .6mm solid #000; padding-left: 3mm; }
+.sh-sum .total b { font-size: 15pt; }
+.sh-warn { margin-top: 2mm; font-size: 8pt; color: #9a5d00; }
+.sh-adv { margin-top: 2mm; font-size: 8pt; color: #222; }
+.sh-sign { display: flex; justify-content: space-between; margin-top: 14mm; font-size: 8pt; color: #444; }
+.sh-sign div { width: 62mm; border-top: .3mm solid #000; padding-top: 1mm; text-align: center; }
+@media print {
+  body { background: #fff; color: #000; }
+  body::before { display: none; }
+  body.print-sheets .wrap, body.print-sheets .toast, body.print-sheets dialog { display: none !important; }
+  body.print-sheets .print-area { display: block; }
+  .noprint, .tabs, header.top .row, .savestate, .clock, button { display: none !important; }
+  header.top { border: 0; box-shadow: none; }
+  .tablewrap, .stat, .card { border-color: #bbb; box-shadow: none; }
+  .stat.hl { background: #eee; color: #000; box-shadow: none; } .stat.hl .v, .stat.hl .k { color: #000; }
+  input, select { border: 0; padding: 0; background: none; -webkit-appearance: none; appearance: none; }
+  .fs-btn { border: 0; box-shadow: none; padding: 0; } .fs-btn svg, .t12-btn { display: none; }
+  .fs-pill .fs-btn { background: none; color: #000; } .t12-in { padding: 0; }
+}
+.fs-opt.no-dot .fs-dot { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">₹</div>
+      <div>
+        <h1>Salary Calculator</h1>
+        <div class="sub" id="shiftLine"></div>
+      </div>
+    </div>
+    <div class="grow"></div>
+    <div class="clock" id="liveClock" aria-label="Current time"></div>
+    <div class="month" id="monthNav" aria-label="Month">
+      <button class="icon" id="prevMonth" title="Previous month" aria-label="Previous month">‹</button>
+      <input type="month" id="month" aria-label="Month">
+      <button class="icon" id="nextMonth" title="Next month" aria-label="Next month">›</button>
+    </div>
+    <div class="row">
+      <button id="importBtn" title="Import entry/exit times from a CSV file">Import CSV</button>
+      <div class="dd" id="exportDd">
+        <button type="button" class="dd-toggle" aria-haspopup="menu" aria-expanded="false">Export <svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="dd-menu" role="menu">
+          <button type="button" id="exportAttBtn" role="menuitem">Attendance (CSV)</button>
+          <button type="button" id="exportSumBtn" role="menuitem">Monthly summary (CSV)</button>
+        </div>
+      </div>
+      <div class="dd" id="printDd">
+        <button type="button" class="dd-toggle" aria-haspopup="menu" aria-expanded="false">Print <svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="dd-menu" role="menu">
+          <button type="button" role="menuitem" data-print="emp">This employee's salary (1 page)</button>
+          <button type="button" role="menuitem" data-print="all">Every employee (1 page each)</button>
+          <button type="button" role="menuitem" data-print="summary">Salary summary of everyone</button>
+          <button type="button" role="menuitem" data-print="screen">This screen as shown</button>
+        </div>
+      </div>
+      <button id="settingsBtn">Settings</button>
+      <button id="themeBtn" class="icon-btn" aria-label="Switch light or dark mode"></button>
+    </div>
+    <input type="file" id="importFile" accept=".csv,text/csv" class="hidden">
+    <div id="saveStatus" class="savestate" role="status" aria-live="polite"></div>
+  </header>
+
+  <div id="protectBar" class="protect hidden" role="status"></div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="daily"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Daily entry</span></button>
+    <button role="tab" data-tab="attendance"><svg class="ic" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>By employee</span></button>
+    <button role="tab" data-tab="summary"><svg class="ic" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>Monthly salary</span></button>
+    <button role="tab" data-tab="hours"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Salary from hours</span></button>
+    <button role="tab" data-tab="employees"><svg class="ic" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Employees</span></button>
+    <button role="tab" data-tab="backups"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span>Backups</span></button>
+  </nav>
+
+  <!-- Daily entry: everyone, one date -->
+  <section id="tab-daily" class="hidden">
+    <div id="dayEmpty" class="card empty hidden">
+      <p>Add your employees first, then enter everyone's entry and exit times here each day.</p>
+      <button class="primary" data-goto="employees">Add employees</button>
+    </div>
+    <div id="dayBody">
+      <div class="row">
+        <div class="daynav">
+          <button class="icon" id="prevDay" title="Previous day" aria-label="Previous day">‹</button>
+          <input type="date" id="day" aria-label="Date">
+          <button class="icon" id="nextDay" title="Next day" aria-label="Next day">›</button>
+          <button id="todayBtn">Today</button>
+        </div>
+        <div class="bigdate" id="dayLabel"></div>
+      </div>
+      <div id="dayNotice" class="banner hidden" style="margin:12px 0 0"></div>
+      <div class="stats" id="dayStats"></div>
+      <div class="tablewrap">
+        <table id="dayTable" class="compact">
+          <thead>
+            <tr>
+              <th>Employee</th><th>Type</th><th>Entry</th><th>Exit</th><th class="num">Overtime</th>
+              <th class="num">On site</th><th class="num">Paid</th><th class="num">Short</th><th>Note</th><th class="noprint"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="rule">Entries save automatically as you type. Press <b>Now</b> to put in the current time when someone arrives or leaves.</p>
+    </div>
+  </section>
+
+  <!-- Attendance: one employee, whole month -->
+  <section id="tab-attendance" class="hidden">
+    <div id="attEmpty" class="card empty hidden">
+      <p>Add your employees first, then record their daily entry and exit times here.</p>
+      <button class="primary" data-goto="employees">Add employees</button>
+    </div>
+    <div id="attBody">
+      <div class="row">
+        <label class="row" style="gap:6px">Employee
+          <select id="empSelect" style="min-width:200px"></select>
+        </label>
+        <div class="grow"></div>
+        <button id="fillBtn" class="noprint" title="Fill working days that have no entry with the default shift times">Fill empty days with standard shift</button>
+        <button id="clearMonthBtn" class="noprint danger">Clear month</button>
+      </div>
+      <div class="stats" id="attStats"></div>
+      <div class="tablewrap">
+        <table id="attTable" class="compact">
+          <thead>
+            <tr>
+              <th>Date</th><th>Type</th><th>Entry</th><th>Exit</th><th class="num">Overtime</th>
+              <th class="num">On site</th><th class="num">Paid</th><th class="num">Short</th><th>Note</th><th class="noprint"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+      <p class="rule" id="ruleLine"></p>
+    </div>
+  </section>
+
+  <!-- Summary -->
+  <section id="tab-summary" class="hidden">
+    <div id="sumEmpty" class="card empty hidden">
+      <p>No employees yet.</p>
+      <button class="primary" data-goto="employees">Add employees</button>
+    </div>
+    <div id="sumBody">
+      <div class="stats" id="sumStats"></div>
+      <div class="tablewrap">
+        <table id="sumTable" class="compact">
+          <thead>
+            <tr>
+              <th>Employee</th><th class="num">Hourly rate</th><th class="num">Days worked</th><th class="num">Absent</th>
+              <th class="num">Leave / holiday / off</th><th class="num">Paid hours</th><th class="num">Short hours</th>
+              <th class="num">Overtime hours</th><th class="num">Overtime pay</th><th class="num">Salary earned</th><th class="num">Advance</th><th class="num">Net payable</th><th>Check</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+      <p class="rule" id="sumRule"></p>
+    </div>
+  </section>
+
+  <!-- Salary from hours -->
+  <section id="tab-hours" class="hidden">
+    <div class="card pad">
+      <h2>Quick calculation</h2>
+      <div class="calc">
+        <label>Pay basis
+          <select id="qBasis">
+            <option value="monthly">Monthly salary</option>
+            <option value="hourly">Hourly rate</option>
+          </select>
+        </label>
+        <label><span id="qAmountLabel">Monthly salary (₹)</span>
+          <input id="qAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 25000">
+        </label>
+        <label>Hours worked
+          <input id="qHours" inputmode="decimal" placeholder="e.g. 172.5 or 172:30">
+        </label>
+        <label id="qDaysWrap"><span id="qDaysLabel">Days in the month</span>
+          <input id="qDays" type="number" min="1" max="31" step="1">
+        </label>
+      </div>
+      <div class="result" id="qResult"></div>
+    </div>
+
+    <div id="hrsEmpty" class="card empty hidden" style="margin-top:16px">
+      <p>Add employees to work out everyone's salary from their hours at once.</p>
+      <button class="primary" data-goto="employees">Add employees</button>
+    </div>
+    <div id="hrsBody" style="margin-top:20px">
+      <div class="row">
+        <h2 style="margin:0">Your employees · <span id="hrsMonth"></span></h2>
+        <div class="grow"></div>
+        <button id="hrsFillBtn" class="noprint" title="Copy each person's paid hours from their daily attendance into empty boxes">Fill from attendance</button>
+        <button id="hrsExportBtn" class="noprint">Export</button>
+        <button id="hrsClearBtn" class="noprint danger">Clear hours</button>
+      </div>
+      <div class="tablewrap" style="margin-top:10px">
+        <table id="hrsTable" class="compact">
+          <thead>
+            <tr>
+              <th>Employee</th><th>Pay basis</th><th class="num">Hourly rate</th><th class="num">Hours worked</th>
+              <th class="num">Standard month</th><th class="num">Overtime hours</th><th class="num">Salary</th><th class="num">Advance</th><th class="num">Net payable</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+      <p class="rule" id="hrsRule"></p>
+    </div>
+  </section>
+
+  <!-- Employees -->
+  <section id="tab-employees" class="hidden">
+    <form id="empForm" class="card pad form" autocomplete="off">
+      <label class="name">Employee name
+        <input id="empName" required maxlength="80" placeholder="e.g. Ravi Kumar">
+      </label>
+      <label>Pay basis
+        <select id="empType">
+          <option value="monthly">Monthly salary</option>
+          <option value="hourly">Hourly rate</option>
+        </select>
+      </label>
+      <label><span id="empRateLabel">Monthly salary (₹)</span>
+        <input id="empRate" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="e.g. 25000">
+      </label>
+      <div class="row">
+        <button type="submit" class="primary" id="empSubmit">Add employee</button>
+        <button type="button" id="empCancel" class="hidden">Cancel</button>
+      </div>
+    </form>
+    <div class="tablewrap" style="margin-top:14px">
+      <table id="empTable">
+        <thead>
+          <tr><th>Employee</th><th>Pay basis</th><th class="num">Amount</th><th class="num">Hourly rate (this month)</th><th class="num">Overtime / hour</th><th class="noprint"></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="rule" id="empRule"></p>
+  </section>
+
+  <!-- Backups -->
+  <section id="tab-backups" class="hidden">
+    <div class="card pad">
+      <div class="bk-hero">
+        <div class="shield" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div class="grow">
+          <h2>Backups · kept for 6 months</h2>
+          <p>A full copy of your data is saved automatically every day, and refreshed as you work. Backups older than 6 months are deleted for you.</p>
+        </div>
+        <button class="primary" id="bkNow">Back up now</button>
+      </div>
+      <div class="bk-folder" id="bkFolder"></div>
+    </div>
+    <div class="stats" id="bkStats"></div>
+    <div class="tablewrap">
+      <table id="bkTable">
+        <thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Saved in</th><th class="num">Employees</th><th class="num">Days entered</th><th class="noprint"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="rule">Restoring a backup first saves your current data as a new backup, so you can always undo it. Backup files in the backups folder survive clearing the browser. When moving to another computer, copy the calculator together with its backups folder.</p>
+  </section>
+</div>
+
+<dialog id="advDlg" aria-labelledby="advHead">
+  <div class="head" id="advHead">Advances</div>
+  <div class="body">
+    <form id="advForm" class="adv-form" autocomplete="off" novalidate>
+      <label>Advance amount (₹)<input id="advAmount" inputmode="decimal" placeholder="e.g. 3000"></label>
+      <label class="adv-month">Deduct from salary of<select id="advMonth" aria-label="Month whose salary this advance is deducted from"></select></label>
+      <label>Date given<input id="advDate" type="date"></label>
+      <label class="note">Note (optional)<input id="advNote" maxlength="120" placeholder="e.g. cash, bank transfer"></label>
+      <button type="submit" class="primary" id="advAdd">Confirm advance</button>
+    </form>
+    <div id="advMsg" class="adv-msg" role="status" aria-live="polite"></div>
+    <div id="advList"></div>
+  </div>
+  <div class="foot"><button type="button" id="advClose">Done</button></div>
+</dialog>
+
+<dialog id="protectDlg">
+  <div class="head">Keep your data safe</div>
+  <div class="body" id="protectBody"></div>
+  <div class="foot"><button type="button" id="protectClose">Close</button></div>
+</dialog>
+
+<dialog id="settingsDlg">
+  <form method="dialog" id="settingsForm">
+    <div class="head">Settings</div>
+    <div class="body">
+      <div class="grid2">
+        <label>Paid hours per day
+          <input type="number" id="sPaid" min="1" max="16" step="0.25" required>
+        </label>
+        <label>Unpaid lunch (minutes)
+          <input type="number" id="sLunch" min="0" max="180" step="5" required>
+        </label>
+        <label>Deduct lunch only when on site for at least (hours)
+          <input type="number" id="sThreshold" min="0" max="16" step="0.25" required>
+        </label>
+        <label>Overtime pay per hour = monthly salary ÷
+          <input type="number" id="sOtDiv" min="1" max="1000" step="1" required>
+        </label>
+        <label>Overtime multiplier for hourly-paid staff (× hourly rate)
+          <input type="number" id="sOt" min="0" max="5" step="0.05" required>
+        </label>
+        <label>Standard entry time
+          <input type="time" id="sIn">
+        </label>
+        <label>Standard exit time
+          <input type="time" id="sOut">
+        </label>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Weekly off days (paid leave for monthly-salary staff; any hours worked on them are overtime)</div>
+        <div class="days" id="sOff"></div>
+      </div>
+      <div class="row" style="border-top:1px solid var(--border);padding-top:12px">
+        <button type="button" id="backupBtn">Download backup</button>
+        <button type="button" id="restoreBtn">Restore backup</button>
+        <button type="button" id="disconnectBtn" class="hidden">Stop saving inside the file</button>
+        <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+        <div class="grow"></div>
+        <button type="button" id="resetBtn" class="danger">Delete all data</button>
+      </div>
+    </div>
+    <div class="foot">
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button value="save" class="primary" id="settingsSave">Save settings</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<!-- Filled only while printing salary sheets -->
+<div id="printArea" class="print-area" aria-hidden="true"></div>
+
+<!-- Your saved entries live in this block when "save inside this file" is on. Do not edit by hand. -->
+<script id="saved-data" type="application/json">{"savedAt":1794667941439,"settings":{"paidHours":8,"lunchMin":30,"lunchThresholdH":5,"otMult":1,"weeklyOff":[0],"defIn":"09:30","defOut":"18:00"},"employees":[{"id":"emwgix2p96ynij","name":"RAVI","rateType":"monthly","rate":15000}],"entries":{"emwgix2p96ynij":{}},"hours":{"2026-11":{"emwgix2p96ynij":"250"}},"quick":{"basis":"monthly","amount":"","hours":"","days":""},"ui":{"tab":"hours","month":"2026-11","emp":"emwgix2p96ynij","day":"2026-11-14"}}</script>
+<script>
+(() => {
+  "use strict";
+  // Pristine copy of this page, taken before anything renders: used to rewrite the file with data inside it.
+  const TEMPLATE = document.documentElement.cloneNode(true);
+
+  // ---------- helpers ----------
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const DOW_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MONTH_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+  const inr2 = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const num2 = (n) => (Math.round(n * 100) / 100).toFixed(2);
+  const uid = () => "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  function thisMonth() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`; }
+  function todayIso() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+  function nowHHMM() { const d = new Date(); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+  function validMonth(m) { return typeof m === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(m); }
+  function validDay(s) {
+    if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const [y, m, d] = s.split("-").map(Number); const dt = new Date(y, m - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+  }
+  function shiftMonth(m, delta) {
+    const [y, mo] = m.split("-").map(Number);
+    const d = new Date(y, mo - 1 + delta, 1);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+  }
+  function shiftDay(iso, delta) {
+    const [y, m, d] = iso.split("-").map(Number); const dt = new Date(y, m - 1, d + delta);
+    return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+  }
+  function dowOf(iso) { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).getDay(); }
+  function isOffDay(iso) { return state.settings.weeklyOff.includes(dowOf(iso)); }
+  function monthLabel(m) { const [y, mo] = m.split("-").map(Number); return `${MON[mo - 1]} ${y}`; }
+  function monthLong(m) { const [y, mo] = m.split("-").map(Number); return `${MONTH_LONG[mo - 1]} ${y}`; }
+  function longDate(iso) { const [y, m, d] = iso.split("-").map(Number); return `${DOW_LONG[dowOf(iso)]}, ${d} ${MON[m - 1]} ${y}`; }
+  function daysOf(month) {
+    const [y, m] = month.split("-").map(Number);
+    const n = new Date(y, m, 0).getDate();
+    return Array.from({ length: n }, (_, i) => {
+      const dow = new Date(y, m - 1, i + 1).getDay();
+      return { iso: `${month}-${pad2(i + 1)}`, day: i + 1, dow, off: state.settings.weeklyOff.includes(dow) };
+    });
+  }
+  function workingDays(month) { return daysOf(month).filter((d) => !d.off).length; }
+  function calDays(month) { const [y, m] = month.split("-").map(Number); return new Date(y, m, 0).getDate(); }
+  // Monthly-salary staff: weekly offs are paid leave. Hourly-paid staff are paid only for hours worked.
+  function isMonthly(emp) { return !emp || emp.rateType !== "hourly"; }
+  function empById(id) { return state.employees.find((x) => x.id === id); }
+
+  // minutes -> "8h 30m"
+  function dur(min) {
+    if (min == null || Number.isNaN(min)) return "";
+    const sign = min < 0 ? "−" : "";
+    const a = Math.abs(Math.round(min));
+    return `${sign}${Math.floor(a / 60)}h ${pad2(a % 60)}m`;
+  }
+  function signedDur(min) { return !min ? "0h 00m" : (min > 0 ? "+" : "") + dur(min); }
+  const hrs = (min) => num2(min / 60);
+  function toMin(t) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(t || "");
+    if (!m) return null;
+    const h = +m[1], mi = +m[2];
+    return h > 23 || mi > 59 ? null : h * 60 + mi;
+  }
+  // "172.5", "172", "172:30", "172h 30m" -> minutes (null if unreadable, undefined if blank)
+  function parseHours(s) {
+    s = String(s ?? "").trim().toLowerCase().replace(/,/g, "");
+    if (!s) return undefined;
+    let m = /^(\d+):(\d{1,2})$/.exec(s);
+    if (m) return +m[2] > 59 ? null : +m[1] * 60 + +m[2];
+    m = /^(\d+(?:\.\d+)?)\s*h(?:rs?|ours?)?(?:\s*(\d{1,2})\s*m(?:in)?s?)?$/.exec(s);
+    if (m) return Math.round(+m[1] * 60) + (+m[2] || 0);
+    const n = Number(s);
+    return Number.isFinite(n) && n >= 0 ? Math.round(n * 60) : null;
+  }
+
+  // ---------- data ----------
+  const KEY = "salary-calculator.v1";
+  // Everything is worked out from where THIS copy of the page lives, so nothing depends on a fixed file
+  // name or folder, and two copies on one computer never share or overwrite each other's data.
+  const PAGE_PATH = decodeURIComponent(location.pathname || "/").toLowerCase();
+  const PAGE_NAME = decodeURIComponent((location.pathname || "").split("/").pop() || "") || "salary calculator.html";
+  const PAGE_FOLDER = decodeURIComponent((location.pathname || "").split("/").slice(-2, -1)[0] || "");
+  const LS_KEY = KEY + "|" + PAGE_PATH;
+  const pk = (name) => name + "|" + PAGE_PATH;
+  const DEFAULTS = { paidHours: 8, lunchMin: 30, lunchThresholdH: 5, otMult: 1, otDivisor: 180, weeklyOff: [0], defIn: "09:30", defOut: "18:00" };
+
+  // Advances: { "2026-11": { empId: [{ id, amount, date, note, at }, ...] } }
+  function normAdvances(raw) {
+    const out = {};
+    if (!raw || typeof raw !== "object") return out;
+    for (const [m, map] of Object.entries(raw)) {
+      if (!/^\d{4}-\d{2}$/.test(m) || !map || typeof map !== "object") continue;
+      for (const [id, v] of Object.entries(map)) {
+        const items = Array.isArray(v) ? v : [{ amount: v }];   // the previous version kept one typed amount
+        const list = items.map((a) => (a && typeof a === "object" ? a : { amount: a }))
+          .map((a) => ({ id: String(a.id || uid()), amount: Math.round(parseMoney(a.amount) || 0),
+            date: /^\d{4}-\d{2}-\d{2}$/.test(a.date || "") ? a.date : `${m}-01`, note: String(a.note || "").slice(0, 120), at: Number(a.at) || 0 }))
+          .filter((a) => a.amount > 0);
+        if (list.length) (out[m] ||= {})[id] = list;
+      }
+    }
+    return out;
+  }
+  function normalise(s) {
+    s = s && typeof s === "object" ? s : {};
+    const settings = { ...DEFAULTS, ...(s.settings && typeof s.settings === "object" ? s.settings : {}) };
+    if (!Array.isArray(settings.weeklyOff) || settings.weeklyOff.length >= 7) settings.weeklyOff = [0];
+    const ui = { tab: "daily", month: thisMonth(), emp: null, ...(s.ui && typeof s.ui === "object" ? s.ui : {}) };
+    return {
+      savedAt: Number(s.savedAt) || 0,
+      settings,
+      employees: Array.isArray(s.employees) ? s.employees.filter((e) => e && e.id && e.name) : [],
+      entries: s.entries && typeof s.entries === "object" ? s.entries : {},
+      hours: s.hours && typeof s.hours === "object" ? s.hours : {},
+      advances: normAdvances(s.advances),
+      quick: { basis: "monthly", amount: "", hours: "", days: "", ...(s.quick && typeof s.quick === "object" ? s.quick : {}) },
+      ui,
+    };
+  }
+
+  let storageOk = true;
+  try { localStorage.setItem(KEY + ".probe", "1"); localStorage.removeItem(KEY + ".probe"); } catch (e) { storageOk = false; }
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) { /* optional */ }
+
+  const fromFile = (() => { try { return JSON.parse($("#saved-data").textContent || "null"); } catch (e) { return null; } })();
+  const readLS = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  // Older versions kept data under one shared name. Only a copy that carries its own data may take it over,
+  // so a fresh blank copy on the same computer starts empty.
+  const legacyLS = !readLS(LS_KEY) && fromFile ? readLS(KEY) : null;
+  const fromBrowser = readLS(LS_KEY) || legacyLS;
+  // Whichever copy was saved most recently wins.
+  const useFile = fromFile && typeof fromFile === "object" && (!fromBrowser || (Number(fromFile.savedAt) || 0) > (Number(fromBrowser.savedAt) || 0));
+  let state = normalise(useFile ? fromFile : fromBrowser);
+  // Every time the page opens: start on today's date and this month.
+  state.ui.day = todayIso();
+  state.ui.month = thisMonth();
+
+  let lastSaved = null, dirty = false;
+  function persistLocal() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); storageOk = true; return true; }
+    catch (e) { storageOk = false; return false; }
+  }
+  // Data changed: save everywhere.
+  function save() {
+    state.savedAt = Date.now();
+    dirty = true;
+    if (persistLocal()) lastSaved = new Date();
+    scheduleFileWrite();
+    scheduleBackup();
+    renderSaveStatus();
+  }
+  // Only the view changed (tab, selected month...): keep it, but don't count it as new data.
+  function saveView() { persistLocal(); }
+  if ((useFile || legacyLS) && persistLocal() && legacyLS) { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
+
+  // ---------- saving inside the HTML file (Chrome / Edge) ----------
+  const canFile = typeof window.showSaveFilePicker === "function" && window.isSecureContext;
+  let fileHandle = null;
+  let fileState = canFile ? "none" : "unsupported"; // none | connected | needs-permission | error | unsupported
+  let lastFileSave = null, writeTimer = null, writing = false, writeAgain = false;
+  const canDir = typeof window.showDirectoryPicker === "function" && window.isSecureContext;
+  let homeDir = null, bkDir = null, bkDirState = canDir ? "none" : "unsupported", bkLastFile = null;
+
+  let dbp = null;
+  function idb() {
+    return (dbp ||= new Promise((res, rej) => {
+      const r = indexedDB.open("salary-calculator", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onsuccess = () => { const db = r.result; db.onversionchange = () => { db.close(); dbp = null; }; res(db); };
+      r.onerror = () => { dbp = null; rej(r.error); };
+    }));
+  }
+  async function idbDo(mode, fn) {
+    const db = await idb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction("kv", mode);
+      const req = fn(tx.objectStore("kv"));
+      tx.oncomplete = () => res(req && req.result);
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+  const idbGet = (k) => idbDo("readonly", (s) => s.get(k));
+  const idbSet = (k, v) => idbDo("readwrite", (s) => s.put(v, k));
+  const idbDel = (k) => idbDo("readwrite", (s) => s.delete(k));
+
+  function pageWithData() {
+    const doc = TEMPLATE.cloneNode(true);
+    doc.querySelector("#saved-data").textContent = JSON.stringify(state).replace(/</g, "\\u003c");
+    return "<!doctype html>\n" + doc.outerHTML + "\n";
+  }
+  async function writeSelf() {
+    const w = await fileHandle.createWritable();
+    await w.write(pageWithData());
+    await w.close();
+  }
+  function scheduleFileWrite() {
+    if (fileState !== "connected") return;
+    clearTimeout(writeTimer);
+    writeTimer = setTimeout(flushFile, 600);
+  }
+  async function flushFile() {
+    clearTimeout(writeTimer); writeTimer = null;
+    if (!fileHandle || fileState !== "connected") return;
+    if (writing) { writeAgain = true; return; }
+    writing = true;
+    try { await writeSelf(); lastFileSave = new Date(); dirty = false; }
+    catch (e) {
+      fileState = e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "needs-permission" : "error";
+      console.warn("Saving inside the file failed:", e);
+    }
+    writing = false;
+    renderSaveStatus();
+    if (writeAgain) { writeAgain = false; flushFile(); }
+  }
+  async function connectFile() {
+    try {
+      const h = await window.showSaveFilePicker({
+        id: "salary-calculator-page",
+        suggestedName: PAGE_NAME,
+        types: [{ description: "Salary Calculator page", accept: { "text/html": [".html", ".htm"] } }],
+      });
+      try { await checkFileBeforeWriting(h); } catch (e) { /* carry on */ }
+      fileHandle = h; fileState = "connected";
+      try { await idbSet(pk("fileHandle"), h); } catch (e) { /* remembered for this visit only */ }
+      await flushFile();
+      if (fileState !== "connected") toast("Couldn't write to that file. Try choosing it again.");
+      else if (h.name.toLowerCase() !== PAGE_NAME.toLowerCase()) toast(`Saved into ${h.name}. That's a different file from the one open now (${PAGE_NAME}), so open ${h.name} from now on.`, 9000);
+      else toast(`Done. Every entry is now saved inside ${h.name}.`, 6000);
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      toast(`The browser didn't allow that location (${e && e.message ? e.message : e}).\nPut ${PAGE_NAME} in a folder of its own (for example Documents\\Salary Calculator), open it from there and try again.`, 9000);
+    }
+    renderSaveStatus(); renderProtectDlg();
+  }
+  function resumeFile() { return resumeAll(); }
+
+  function renderSaveStatus() {
+    const el = $("#saveStatus");
+    const t = (d) => d ? d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }) : "";
+    const fileOk = fileState === "connected", bkOk = bkDirState === "connected";
+    let cls, html;
+    if (fileOk) { cls = "ok"; html = `✓ Saved inside ${esc(PAGE_NAME)}${bkOk ? " + daily backup files" : ""}${lastFileSave ? " · " + t(lastFileSave) : ""}`; }
+    else if (storageOk) { cls = "warn"; html = `Saved in this browser only${lastSaved ? " · " + t(lastSaved) : ""}`; }
+    else { cls = "bad"; html = "⚠ Not being saved"; }
+    el.className = "savestate " + cls;
+    el.innerHTML = html;
+    $("#disconnectBtn").classList.toggle("hidden", !fileHandle);
+
+    // The banner under the header: stays until the data is safe from browser clean-ups.
+    const SHIELD = '<svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+    let b = null;
+    if (!canFile && !canDir) b = ["bad", `<span><b>This browser can't save into the file</b>, so clearing the browser's data would erase your entries. Open this file in <b>Chrome</b> or <b>Edge</b> to keep it safe. Until then, use Settings → Download backup now and then.</span>`];
+    else if (fileState === "needs-permission" || (fileOk && bkDirState === "needs-permission")) b = ["info", `<span>The browser needs one click to keep saving into <b>${esc(PAGE_NAME)}</b>${bkDir ? " and the backups folder" : ""}.</span><button class="primary" data-save="resume">Resume saving</button>`];
+    else if (!fileOk) b = ["bad", `<span><b>Your data is only stored in this browser.</b> If the browser's history or data is cleared, it's gone. Protect it once and it's saved inside this file, with daily backup files next to it.</span><button class="primary" data-save="protect">Protect my data</button>`];
+    else if (!bkOk && canDir) b = ["info", `<span>Your data is safe inside this file. Add a <b>backups</b> folder to also keep 6 months of daily backup files.</span><button data-save="protect">Add backup files</button>`];
+    const bar = $("#protectBar");
+    bar.className = "protect" + (b ? " " + b[0] : " hidden");
+    bar.innerHTML = b ? SHIELD + b[1] : "";
+  }
+  $("#disconnectBtn").addEventListener("click", async () => {
+    if (!confirm("Stop saving inside the HTML file? Entries will then only be in this browser, and clearing the browser would erase them.")) return;
+    fileHandle = null; homeDir = null; fileState = canFile ? "none" : "unsupported";
+    try { await idbDel(pk("fileHandle")); await idbDel(pk("homeDir")); } catch (e) { /* ignore */ }
+    renderSaveStatus(); toast("No longer saving inside the file.");
+  });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && writeTimer) flushFile(); });
+  window.addEventListener("beforeunload", (ev) => {
+    const safe = storageOk || (fileState === "connected" && !writeTimer && !writing);
+    if (dirty && !safe) { ev.preventDefault(); ev.returnValue = ""; }
+  });
+
+  // ---------- core rules ----------
+  // One day's record -> what it is worth.
+  function calcDay(rec, isOff, emp) {
+    const S = state.settings;
+    const std = Math.round(S.paidHours * 60);
+    // A weekly off (Sunday) is a full paid day for monthly-salary staff, worked or not.
+    const base = isOff && emp && isMonthly(emp) ? std : 0;
+    const offEmpty = { status: "empty", base, note: base ? `Weekly off: paid leave (${dur(std)})` : "Weekly off" };
+    if (!rec) return isOff ? offEmpty : { status: "empty" };
+    if (rec.type === "absent") {
+      return { status: "absent", paid: 0, base: 0, cls: "neg",
+        note: base ? "Absent: this weekly off is not paid either" : "Absent: the full day's pay is cut" };
+    }
+    if (rec.type === "leave" || rec.type === "holiday") {
+      const label = rec.type === "leave" ? "Paid leave" : "Holiday";
+      if (isOff) return { status: rec.type, paid: 0, base, note: `${label} on a weekly off day: nothing extra to pay${base ? " (already paid leave)" : ""}`, cls: "warn" };
+      return { status: rec.type, paid: std, note: `${label}: ${dur(std)} paid` };
+    }
+    const a = toMin(rec.in), b = toMin(rec.out);
+    if (a == null && b == null) return isOff ? offEmpty : { status: "empty" };
+    if (a == null) return { status: "incomplete", note: "Entry time missing", cls: "warn" };
+    if (b == null) return { status: "incomplete", note: "Exit time missing", cls: "warn" };
+    let span = b - a, overnight = false;
+    if (span === 0) return { status: "error", note: "Entry and exit are the same time", cls: "neg" };
+    if (span < 0) { span += 1440; overnight = true; }
+    if (overnight && span > 16 * 60) return { status: "error", note: "Exit is before entry. Check the times", cls: "neg" };
+    const lunch = span >= S.lunchThresholdH * 60 ? Math.min(S.lunchMin, span) : 0;
+    const paid = span - lunch;
+    const notes = [];
+    // Normal day: up to a full day is regular pay, anything above is overtime.
+    // Weekly off: every hour worked is overtime.
+    const reg = isOff ? 0 : Math.min(paid, std);
+    const ot = isOff ? paid : Math.max(0, paid - std);
+    const short = isOff ? 0 : Math.max(0, std - paid);
+    if (isOff) notes.push(`Weekly off: all ${dur(paid)} worked is overtime${base ? ", on top of the paid leave" : ""}`);
+    else if (ot) notes.push(`Overtime ${dur(ot)}`);
+    if (overnight) notes.push("Overnight shift (exit next day)");
+    if (!lunch && S.lunchMin) notes.push(`Under ${S.lunchThresholdH}h on site: no lunch deducted`);
+    if (span > 14 * 60) notes.push("Very long day. Check the times");
+    return { status: "work", onsite: span, lunch, paid, reg, ot, short, diff: paid - std, off: !!isOff, base, note: notes.join(" · "), cls: span > 14 * 60 ? "warn" : "" };
+  }
+
+  // Monthly salary covers a full month = paid hours x EVERY day of the month (Sundays are paid leave).
+  function fullMonthMins(emp, month) {
+    return Math.round(state.settings.paidHours * 60) * (isMonthly(emp) ? calDays(month) : workingDays(month));
+  }
+  // Normal hourly rate: monthly salary / (days in month x paid hours per day).
+  function hourlyRate(emp, month) {
+    const rate = Number(emp.rate) || 0;
+    if (!isMonthly(emp)) return rate;
+    const days = calDays(month);
+    return days ? rate / days / state.settings.paidHours : 0;
+  }
+  // Overtime pay per hour: monthly salary / 180 (changeable in Settings). Hourly-paid staff: hourly rate x multiplier.
+  function otRate(emp) {
+    const rate = Number(emp.rate) || 0, S = state.settings;
+    if (!isMonthly(emp)) return rate * S.otMult;
+    return S.otDivisor > 0 ? rate / S.otDivisor : 0;
+  }
+
+  function summarise(emp, month) {
+    const recs = state.entries[emp.id] || {};
+    const out = { daysWorked: 0, leaveDays: 0, absentDays: 0, offDays: 0, offWorked: 0, regular: 0, ot: 0, short: 0, issues: 0, issueDates: [] };
+    for (const d of daysOf(month)) {
+      const r = calcDay(recs[d.iso], d.off, emp);
+      if (r.base) { out.offDays++; out.regular += r.base; }   // weekly off = paid leave
+      if (r.status === "work") {
+        out.daysWorked++;
+        if (d.off) out.offWorked++;
+        out.regular += r.reg;
+        out.ot += r.ot;
+        out.short += r.short;
+      } else if (r.status === "leave" || r.status === "holiday") {
+        if (r.paid) out.leaveDays++;
+        out.regular += r.paid;
+      } else if (r.status === "absent") {
+        out.absentDays++;
+      } else if (r.status === "incomplete" || r.status === "error") {
+        out.issues++; out.issueDates.push(d.day);
+      }
+    }
+    out.hourly = hourlyRate(emp, month);
+    // What the absent days cost (monthly salary only; hourly staff simply aren't paid for them).
+    out.absentCut = isMonthly(emp) ? out.absentDays * state.settings.paidHours * out.hourly : 0;
+    out.otRate = otRate(emp);
+    out.paidTotal = out.regular + out.ot;
+    out.regularPay = (out.regular / 60) * out.hourly;
+    out.otPay = (out.ot / 60) * out.otRate;
+    out.pay = Math.round(out.regularPay + out.otPay);
+    out.advance = advanceOf(emp.id, month);
+    out.net = Math.round(out.pay - out.advance);
+    return out;
+  }
+
+  // Salary from a total number of hours. Hours above a full month (stdMins) are overtime.
+  function payFromHours(hourly, otPerHour, mins, stdMins) {
+    const extra = Math.max(0, mins - stdMins);
+    const regular = mins - extra;
+    const regPay = (regular / 60) * hourly, otPay = (extra / 60) * otPerHour;
+    return { std: stdMins, extra, regular, regPay, otPay, pay: Math.round(regPay + otPay) };
+  }
+  function hoursPay(e, month, mins) { return payFromHours(hourlyRate(e, month), otRate(e), mins, fullMonthMins(e, month)); }
+
+  // Advances given to someone in a month: each one is confirmed separately, and together they come off the salary.
+  function parseMoney(v) {
+    const t = String(v ?? "").replace(/[,\u20B9\s]/g, "").replace(/^rs\.?/i, "");
+    if (!t) return 0;
+    const n = Number(t);
+    return Number.isFinite(n) && n >= 0 ? n : null;   // null = can't read it
+  }
+  function advList(empId, month) { return (state.advances[month] || {})[empId] || []; }
+  function advanceOf(empId, month) { return advList(empId, month).reduce((t, a) => t + (Number(a.amount) || 0), 0); }
+  const advSorted = (empId, month) => advList(empId, month).slice().sort((a, b) => a.date.localeCompare(b.date) || a.at - b.at);
+  // Short date; the year is added when it differs from the salary month it is deducted from (e.g. given in Dec, deducted in Jan).
+  const advDate = (iso, month) => { const [y, m, d] = iso.split("-").map(Number); return `${pad2(d)} ${MON[m - 1]}${month && Number(month.slice(0, 4)) !== y ? " " + y : ""}`; };
+  function advCell(e, month, big) {
+    const list = advList(e.id, month);
+    const label = list.length
+      ? `<b>${inr.format(advanceOf(e.id, month))}</b><small>${list.length} advance${list.length > 1 ? "s" : ""}${big ? " · add more" : ""}</small>`
+      : `<span class="add">+ ${big ? "Add advance" : "Add"}</span>`;
+    return `<button type="button" class="adv-btn${list.length ? " has" : ""}${big ? " big" : ""}" data-adv-open="${esc(e.id)}" title="Advances deducted from ${esc(e.name)}'s ${monthLabel(month)} salary">${label}</button>`;
+  }
+  const advText = (empId, month) => advSorted(empId, month).map((a) => `${advDate(a.date, month)}:${a.amount}${a.note ? ` (${a.note})` : ""}`).join("; ");
+
+  function writeRecord(empId, date, patch) {
+    const recs = (state.entries[empId] ||= {});
+    const rec = { type: "work", in: "", out: "", ...(recs[date] || {}), ...patch };
+    if (rec.type !== "work") { rec.in = ""; rec.out = ""; }
+    if (rec.type === "work" && !rec.in && !rec.out) delete recs[date];
+    else recs[date] = rec;
+  }
+
+  // ---------- UI: shared ----------
+  function toast(msg, ms = 3200) {
+    const t = $("#toast");
+    t.textContent = msg; t.classList.remove("hidden");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), ms);
+  }
+
+  const TABS = ["daily", "attendance", "summary", "hours", "employees", "backups"];
+  function setTab(tab) {
+    if (!TABS.includes(tab)) tab = "daily";
+    state.ui.tab = tab; saveView();
+    $$(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+    $$("section[id^=tab-]").forEach((s) => s.classList.toggle("hidden", s.id !== "tab-" + tab));
+    $("#monthNav").classList.toggle("hidden", tab === "daily");
+    render();
+  }
+
+  function render() {
+    $("#month").value = state.ui.month;
+    const S = state.settings;
+    $("#shiftLine").textContent =
+      `Standard shift ${dur(S.paidHours * 60 + S.lunchMin)} on site = ${dur(S.paidHours * 60)} paid + ${S.lunchMin} min unpaid lunch · ${monthLabel(state.ui.month)}: ${calDays(state.ui.month)} days × ${S.paidHours} h = ${dur(calDays(state.ui.month) * S.paidHours * 60)} (Sundays paid)`;
+    ({ daily: renderDaily, attendance: renderAttendance, summary: renderSummary, hours: renderHours, employees: renderEmployees, backups: renderBackups })[state.ui.tab]();
+    renderSaveStatus();
+  }
+
+  function typeSelect(type, label) {
+    const o = (v, t) => `<option value="${v}"${type === v ? " selected" : ""}>${t}</option>`;
+    return `<select data-f="type" aria-label="Day type ${esc(label)}">${o("work", "Work")}${o("leave", "Paid leave")}${o("holiday", "Holiday")}${o("absent", "Absent")}</select>`;
+  }
+  function timeCell(f, val, disabled, withNow, label) {
+    return `<div class="tin"><input type="time" data-f="${f}" value="${esc(disabled ? "" : val || "")}"${disabled ? " disabled" : ""} aria-label="${f === "in" ? "Entry" : "Exit"} ${esc(label)}">` +
+      (withNow ? `<button class="now noprint" data-now="${f}"${disabled ? " disabled" : ""} title="Put in the current time">Now</button>` : "") + `</div>`;
+  }
+  function paint(tr, r, off, override) {
+    const cell = (c) => tr.querySelector(`[data-c="${c}"]`);
+    const set = (c, v) => { const el = cell(c); if (el) el.textContent = v; };
+    set("onsite", r.status === "work" ? dur(r.onsite) : "");
+    const os = cell("onsite");
+    if (os) os.title = r.status === "work" ? (r.lunch ? `${r.lunch} min lunch deducted` : "No lunch deducted") : "";
+    set("paid", r.paid != null && r.status !== "empty" ? dur(r.paid) : "");
+    const ot = cell("ot");
+    if (ot) { ot.className = "num" + (r.ot ? " ot" : ""); ot.textContent = r.ot ? "+" + dur(r.ot) : ""; }
+    // "Short": time missing from a full day (extra time is already in the Overtime column).
+    const diff = cell("diff");
+    diff.className = "num" + (r.status === "work" && r.short ? " neg" : "");
+    diff.textContent = r.status === "work" && r.short ? dur(-r.short) : "";
+    const note = cell("note");
+    const n = override || { text: r.note || "", cls: r.cls };
+    note.className = "note" + (n.cls ? " " + n.cls : "");
+    note.textContent = n.text;
+  }
+  // Shared handlers for a row's type select, time inputs, Now and clear buttons.
+  function onRowChange(tr, el, empId, date, after) {
+    writeRecord(empId, date, { [el.dataset.f]: el.value });
+    save();
+    if (el.dataset.f === "type") {
+      const off = el.value !== "work";
+      tr.querySelectorAll('input[type="time"]').forEach((i) => { i.disabled = off; if (off) i.value = ""; });
+      tr.querySelectorAll("button[data-now]").forEach((b) => { b.disabled = off; });
+    }
+    after();
+  }
+  function onRowClick(ev, tr, empId, date, after) {
+    const now = ev.target.closest("[data-now]");
+    if (now) {
+      const input = tr.querySelector(`input[data-f="${now.dataset.now}"]`);
+      input.value = nowHHMM();
+      writeRecord(empId, date, { [now.dataset.now]: input.value });
+      save(); after();
+      return;
+    }
+    if (ev.target.closest('[data-act="clear"]')) {
+      if (state.entries[empId]) delete state.entries[empId][date];
+      save();
+      tr.querySelector('select[data-f="type"]').value = "work";
+      tr.querySelectorAll('input[type="time"]').forEach((i) => { i.value = ""; i.disabled = false; });
+      tr.querySelectorAll("button[data-now]").forEach((b) => { b.disabled = false; });
+      after();
+    }
+  }
+
+  // ---------- UI: daily entry ----------
+  function renderDaily() {
+    const has = state.employees.length > 0;
+    $("#dayEmpty").classList.toggle("hidden", has);
+    $("#dayBody").classList.toggle("hidden", !has);
+    if (!has) return;
+    const iso = state.ui.day, isToday = iso === todayIso(), off = isOffDay(iso);
+    $("#day").value = iso;
+    $("#dayLabel").textContent = longDate(iso) + (isToday ? " · today" : "");
+    const notice = $("#dayNotice");
+    notice.classList.toggle("hidden", !off);
+    notice.textContent = off ? `${DOW_LONG[dowOf(iso)]} is a weekly off: a full paid day for monthly-salary staff. Any hours entered are counted as overtime.` : "";
+    $("#dayTable tbody").innerHTML = state.employees.map((e) => {
+      const rec = (state.entries[e.id] || {})[iso] || {};
+      const type = rec.type || "work", dis = type !== "work";
+      return `<tr data-emp="${esc(e.id)}">
+        <td><b>${esc(e.name)}</b></td>
+        <td>${typeSelect(type, e.name)}</td>
+        <td>${timeCell("in", rec.in, dis, isToday, e.name)}</td>
+        <td>${timeCell("out", rec.out, dis, isToday, e.name)}</td>
+        <td class="num" data-c="ot"></td>
+        <td class="num" data-c="onsite"></td><td class="num" data-c="paid"></td><td class="num" data-c="diff"></td>
+        <td class="note" data-c="note"></td>
+        <td class="noprint"><button class="icon" data-act="clear" title="Clear this day" aria-label="Clear ${esc(e.name)}">×</button></td>
+      </tr>`;
+    }).join("");
+    $$("#dayTable tbody tr").forEach(paintDailyRow);
+    renderDayStats();
+  }
+  function paintDailyRow(tr) {
+    const iso = state.ui.day, off = isOffDay(iso);
+    const rec = (state.entries[tr.dataset.emp] || {})[iso];
+    const r = calcDay(rec, off, empById(tr.dataset.emp));
+    const atWork = r.status === "incomplete" && rec && rec.in && !rec.out && iso === todayIso();
+    paint(tr, r, off, atWork ? { text: "At work. Add the exit time when they leave", cls: "muted" } : null);
+  }
+  function renderDayStats() {
+    const iso = state.ui.day, off = isOffDay(iso), isToday = iso === todayIso();
+    let done = 0, open = 0, leave = 0, absent = 0, none = 0, bad = 0, paid = 0, otTotal = 0;
+    for (const e of state.employees) {
+      const rec = (state.entries[e.id] || {})[iso];
+      const r = calcDay(rec, off, e);
+      if (r.status === "work") { done++; paid += r.paid; otTotal += r.ot; }
+      else if (r.status === "leave" || r.status === "holiday") leave++;
+      else if (r.status === "absent") absent++;
+      else if (r.status === "empty") none++;
+      else if (rec && rec.in && !rec.out) open++;
+      else bad++;
+    }
+    const stats = [
+      ["Employees", state.employees.length],
+      ["Entry + exit done", done],
+      [isToday ? "At work now" : "Exit missing", open, open && !isToday ? "warn" : ""],
+      ["Leave / holiday", leave],
+      ["Absent", absent, absent ? "neg" : ""],
+      ["Not entered", none, none ? "muted" : ""],
+      ["Paid hours this day", dur(paid), "", true],
+    ];
+    if (otTotal) stats.push(["Overtime this day", "+" + dur(otTotal), "pos"]);
+    if (bad) stats.push(["Need fixing", bad, "warn"]);
+    $("#dayStats").innerHTML = stats.map(([k, v, cls, hl]) =>
+      `<div class="stat${hl ? " hl" : ""}"><div class="k">${esc(k)}</div><div class="v ${cls || ""}">${esc(v)}</div></div>`).join("");
+  }
+  $("#dayTable tbody").addEventListener("change", (ev) => {
+    const tr = ev.target.closest("tr[data-emp]");
+    if (!tr || !ev.target.dataset.f) return;
+    onRowChange(tr, ev.target, tr.dataset.emp, state.ui.day, () => { paintDailyRow(tr); renderDayStats(); });
+  });
+  $("#dayTable tbody").addEventListener("click", (ev) => {
+    const tr = ev.target.closest("tr[data-emp]");
+    if (tr) onRowClick(ev, tr, tr.dataset.emp, state.ui.day, () => { paintDailyRow(tr); renderDayStats(); });
+  });
+  function setDay(iso) {
+    if (!validDay(iso)) return;
+    state.ui.day = iso; state.ui.month = iso.slice(0, 7); saveView(); render();
+  }
+  $("#day").addEventListener("change", (ev) => setDay(ev.target.value));
+  $("#prevDay").addEventListener("click", () => setDay(shiftDay(state.ui.day, -1)));
+  $("#nextDay").addEventListener("click", () => setDay(shiftDay(state.ui.day, 1)));
+  $("#todayBtn").addEventListener("click", () => setDay(todayIso()));
+
+  // ---------- UI: by employee ----------
+  function currentEmp() {
+    if (!state.employees.length) return null;
+    let e = state.employees.find((x) => x.id === state.ui.emp);
+    if (!e) { e = state.employees[0]; state.ui.emp = e.id; }
+    return e;
+  }
+  function renderAttendance() {
+    const emp = currentEmp();
+    $("#attEmpty").classList.toggle("hidden", !!emp);
+    $("#attBody").classList.toggle("hidden", !emp);
+    if (!emp) return;
+    $("#empSelect").innerHTML = state.employees
+      .map((e) => `<option value="${esc(e.id)}"${e.id === emp.id ? " selected" : ""}>${esc(e.name)}</option>`).join("");
+    const recs = state.entries[emp.id] || {};
+    const [, mo] = state.ui.month.split("-").map(Number);
+    const today = todayIso();
+    $("#attTable tbody").innerHTML = daysOf(state.ui.month).map((d) => {
+      const rec = recs[d.iso] || {};
+      const type = rec.type || "work", dis = type !== "work", isToday = d.iso === today;
+      return `<tr data-date="${d.iso}" class="${d.off ? "off" : ""}">
+        <td class="date">${pad2(d.day)} ${MON[mo - 1]}<span class="muted">${DOW[d.dow]}${d.off ? " · off" : ""}${isToday ? " · today" : ""}</span></td>
+        <td>${typeSelect(type, d.iso)}</td>
+        <td>${timeCell("in", rec.in, dis, false, d.iso)}</td>
+        <td>${timeCell("out", rec.out, dis, false, d.iso)}</td>
+        <td class="num" data-c="ot"></td>
+        <td class="num" data-c="onsite"></td><td class="num" data-c="paid"></td>
+        <td class="num" data-c="diff"></td><td class="note" data-c="note"></td>
+        <td class="noprint"><button class="icon" data-act="clear" title="Clear this day" aria-label="Clear ${d.iso}">×</button></td>
+      </tr>`;
+    }).join("");
+    $$("#attTable tbody tr").forEach(paintAttRow);
+    updateAttendanceTotals();
+    const S = state.settings;
+    $("#ruleLine").textContent =
+      `How it's calculated: paid time = (exit − entry) − ${S.lunchMin} min lunch. Lunch is only deducted when the person was on site for at least ${S.lunchThresholdH}h. ` +
+      `A full day is ${dur(S.paidHours * 60)} paid (e.g. ${fmt12(S.defIn)} → ${fmt12(S.defOut)}). If exit is earlier than entry, it's treated as an overnight shift. ` +
+      `Time beyond a full day is overtime (shown in the Overtime column). Sundays are a full paid day even when not worked, and any hours entered on a Sunday are all overtime. ` +
+      `Paid leave and holidays count as a full paid day. Absent cuts the full day's pay (a Sunday marked absent isn't paid either).`;
+  }
+  function paintAttRow(tr) {
+    const emp = currentEmp();
+    paint(tr, calcDay((state.entries[emp.id] || {})[tr.dataset.date], tr.classList.contains("off"), emp), tr.classList.contains("off"));
+  }
+  function updateAttendanceTotals() {
+    const emp = currentEmp();
+    if (!emp) return;
+    const s = summarise(emp, state.ui.month);
+    const S = state.settings;
+    const stats = [
+      ["Days in month", calDays(state.ui.month)],
+      ["Days worked", s.daysWorked + (s.leaveDays ? ` + ${s.leaveDays} leave` : "")],
+      ...(s.absentDays ? [["Absent", `${s.absentDays} day${s.absentDays > 1 ? "s" : ""}${s.absentCut ? " · −" + inr.format(Math.round(s.absentCut)) : ""}`, "neg"]] : []),
+      ...(s.offDays ? [["Weekly off (paid)", `${s.offDays} × ${dur(S.paidHours * 60)}`]] : []),
+      ["Paid hours", dur(s.paidTotal)],
+      ["Short hours", dur(s.short), s.short ? "neg" : ""],
+      ["Overtime hours", dur(s.ot), s.ot ? "pos" : ""],
+      ["Hourly rate", inr2.format(s.hourly)],
+      ["Overtime rate", inr2.format(s.otRate)],
+      ["Salary earned", inr.format(s.pay)],
+      ["Advance given", advCell(emp, state.ui.month, true), "", false, true],
+      ["Net salary payable", inr.format(s.net), "", true, false, s.advance ? `${inr.format(s.pay)} − ${inr.format(Math.round(s.advance))} advance` : ""],
+    ];
+    if (s.issues) stats.push(["Need fixing", `${s.issues} day${s.issues > 1 ? "s" : ""}`, "warn"]);
+    $("#attStats").innerHTML = stats.map(([k, v, cls, hl, html, sub]) =>
+      `<div class="stat${hl ? " hl" : ""}"><div class="k">${esc(k)}</div><div class="v ${cls || ""}">${html ? v : esc(v)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ""}</div>`).join("");
+    $("#attTable tfoot").innerHTML = `<tr>
+      <td colspan="4">Total for ${esc(emp.name)} · ${monthLabel(state.ui.month)} · overtime at ${inr2.format(s.otRate)}/h</td>
+      <td class="num ${s.ot ? "ot" : ""}">${s.ot ? "+" + dur(s.ot) : "0h 00m"}</td>
+      <td></td>
+      <td class="num">${dur(s.paidTotal)}</td>
+      <td class="num">${s.short ? `<span class="neg">${dur(-s.short)}</span>` : "0h 00m"}</td>
+      <td colspan="2">${inr.format(s.net)}${s.advance ? `<div class="muted" style="font-size:11px;font-weight:500">${inr.format(s.pay)} − ${inr.format(Math.round(s.advance))} advance</div>` : ""}</td></tr>`;
+  }
+  $("#attTable tbody").addEventListener("change", (ev) => {
+    const tr = ev.target.closest("tr[data-date]");
+    const emp = currentEmp();
+    if (!tr || !emp || !ev.target.dataset.f) return;
+    onRowChange(tr, ev.target, emp.id, tr.dataset.date, () => { paintAttRow(tr); updateAttendanceTotals(); });
+  });
+  $("#attTable tbody").addEventListener("click", (ev) => {
+    const tr = ev.target.closest("tr[data-date]");
+    const emp = currentEmp();
+    if (tr && emp) onRowClick(ev, tr, emp.id, tr.dataset.date, () => { paintAttRow(tr); updateAttendanceTotals(); });
+  });
+  $("#empSelect").addEventListener("change", (ev) => { state.ui.emp = ev.target.value; saveView(); renderAttendance(); });
+  $("#fillBtn").addEventListener("click", () => {
+    const emp = currentEmp();
+    if (!emp) return;
+    const S = state.settings;
+    const limit = state.ui.month === thisMonth() ? todayIso() : null; // current month: only up to today
+    const recs = state.entries[emp.id] || {};
+    const targets = daysOf(state.ui.month).filter((d) => !d.off && !recs[d.iso] && (!limit || d.iso <= limit));
+    if (!targets.length) { toast("No empty working days to fill."); return; }
+    if (!confirm(`Fill ${targets.length} empty working day${targets.length > 1 ? "s" : ""} for ${emp.name} with ${fmt12(S.defIn)} → ${fmt12(S.defOut)}?${limit ? "\n(Only days up to today.)" : ""}`)) return;
+    targets.forEach((d) => writeRecord(emp.id, d.iso, { type: "work", in: S.defIn, out: S.defOut }));
+    save(); renderAttendance();
+    toast(`Filled ${targets.length} day${targets.length > 1 ? "s" : ""}. Edit any day that was different.`);
+  });
+  $("#clearMonthBtn").addEventListener("click", () => {
+    const emp = currentEmp();
+    if (!emp) return;
+    const recs = state.entries[emp.id] || {};
+    const keys = Object.keys(recs).filter((k) => k.startsWith(state.ui.month + "-"));
+    if (!keys.length) { toast("Nothing to clear for this month."); return; }
+    if (!confirm(`Delete all ${keys.length} entries for ${emp.name} in ${monthLabel(state.ui.month)}? This can't be undone.`)) return;
+    keys.forEach((k) => delete recs[k]);
+    save(); renderAttendance();
+  });
+
+  // ---------- UI: monthly salary ----------
+  function renderSummary() {
+    const has = state.employees.length > 0;
+    $("#sumEmpty").classList.toggle("hidden", has);
+    $("#sumBody").classList.toggle("hidden", !has);
+    if (!has) return;
+    const month = state.ui.month;
+    const S = state.settings;
+    let tPay = 0, tHours = 0, tShort = 0, tExtra = 0, tIssues = 0, tDays = 0, tOtPay = 0, tAbsent = 0, tAdv = 0, tNet = 0;
+    $("#sumTable tbody").innerHTML = state.employees.map((e) => {
+      const s = summarise(e, month);
+      tPay += s.pay; tHours += s.paidTotal; tShort += s.short; tExtra += s.ot; tOtPay += s.otPay; tIssues += s.issues; tDays += s.daysWorked; tAbsent += s.absentDays; tAdv += s.advance; tNet += s.net;
+      const basis = e.rateType === "hourly" ? `${inr2.format(e.rate || 0)}/hr` : `${inr.format(e.rate || 0)}/month`;
+      const check = s.issues
+        ? `<span class="warn">Fix ${s.issues} day${s.issues > 1 ? "s" : ""} (${s.issueDates.join(", ")})</span>`
+        : `<span class="muted">OK</span>`;
+      return `<tr>
+        <td><a href="#" data-open="${esc(e.id)}">${esc(e.name)}</a><div class="muted" style="font-size:11px">${basis}</div></td>
+        <td class="num">${inr2.format(s.hourly)}<div class="muted" style="font-size:11px">OT ${inr2.format(s.otRate)}/h</div></td>
+        <td class="num">${s.daysWorked}</td>
+        <td class="num ${s.absentDays ? "neg" : ""}" title="${s.absentCut ? "−" + inr.format(Math.round(s.absentCut)) : ""}">${s.absentDays}</td>
+        <td class="num">${s.leaveDays}${s.offDays ? ` + ${s.offDays} off` : ""}</td>
+        <td class="num" title="${hrs(s.paidTotal)} hours">${dur(s.paidTotal)}</td>
+        <td class="num ${s.short ? "neg" : ""}">${dur(s.short)}</td>
+        <td class="num ${s.ot ? "pos" : ""}">${dur(s.ot)}</td>
+        <td class="num">${s.otPay ? inr.format(Math.round(s.otPay)) : "–"}</td>
+        <td class="num">${inr.format(s.pay)}</td>
+        <td class="num">${advCell(e, month)}</td>
+        <td class="num${s.net < 0 ? " neg" : ""}"><b>${inr.format(s.net)}</b></td>
+        <td class="check">${check}</td></tr>`;
+    }).join("");
+    $("#sumTable tfoot").innerHTML = `<tr><td colspan="2">Total · ${state.employees.length} employee${state.employees.length > 1 ? "s" : ""}</td>
+      <td class="num">${tDays}</td><td class="num">${tAbsent}</td><td></td><td class="num">${dur(tHours)}</td>
+      <td class="num">${dur(tShort)}</td><td class="num">${dur(tExtra)}</td><td class="num">${inr.format(Math.round(tOtPay))}</td><td class="num">${inr.format(tPay)}</td>
+      <td class="num">${tAdv ? inr.format(Math.round(tAdv)) : "–"}</td><td class="num">${inr.format(tNet)}</td><td></td></tr>`;
+    $("#sumStats").innerHTML = [
+      ["Month", monthLabel(month)],
+      ["Days in month", calDays(month)],
+      ["Total paid hours", dur(tHours)],
+      ["Days needing a fix", tIssues, tIssues ? "warn" : ""],
+      ...(tAdv ? [["Salary earned", inr.format(tPay)], ["Advances given", "−" + inr.format(Math.round(tAdv)), "neg"]] : []),
+      ["Total net payable", inr.format(tNet), "", true],
+    ].map(([k, v, cls, hl]) => `<div class="stat${hl ? " hl" : ""}"><div class="k">${esc(k)}</div><div class="v ${cls || ""}">${esc(v)}</div></div>`).join("");
+    $("#sumRule").textContent =
+      `Monthly-salary employees: a full month is ${calDays(month)} days × ${S.paidHours} h = ${calDays(month) * S.paidHours} h, with Sundays counted as full paid leave. Hourly rate = monthly salary ÷ ${calDays(month) * S.paidHours} h, so full attendance pays exactly the monthly salary. ` +
+      `Overtime (time beyond ${S.paidHours} h on a normal day, and every hour worked on a Sunday) is paid at monthly salary ÷ ${S.otDivisor} per hour. Short hours and absent days reduce pay automatically. Advances (click the Advance button; add as many as you need and pick which month's salary each one comes off) are taken off that month's salary earned to give the net payable. ` +
+      `Days with a missing entry/exit time count as zero until fixed. Amounts are rounded to the nearest rupee.`;
+  }
+  // ---------- advances dialog ----------
+  let advCtx = null;   // { empId, month } while the dialog is open
+  const advDefaultDate = (month) => { const t = todayIso(); return t.startsWith(month + "-") ? t : month + "-01"; };
+  function advMsg(text, err) { const m = $("#advMsg"); m.textContent = text || ""; m.classList.toggle("err", !!err); }
+  function updateAdvAddLabel() {
+    const n = parseMoney($("#advAmount").value);
+    $("#advAdd").textContent = n ? `Confirm ${inr.format(Math.round(n))} advance` : "Confirm advance";
+  }
+  // "Deduct from salary of" picker: a year either side of the month on screen, plus any month that already holds this person's advances.
+  function fillAdvMonths(empId, selected) {
+    const months = new Set([selected]);
+    for (let i = -12; i <= 12; i++) months.add(shiftMonth(state.ui.month, i));
+    for (const m of Object.keys(state.advances)) if (advList(empId, m).length) months.add(m);
+    const now = thisMonth();
+    $("#advMonth").innerHTML = [...months].sort().map((m) => `<option value="${m}">${monthLong(m)}${m === now ? " (this month)" : ""}</option>`).join("");
+    $("#advMonth").value = selected;
+  }
+  function openAdvances(empId) {
+    const e = empById(empId);
+    if (!e) return;
+    advCtx = { empId, month: state.ui.month };
+    $("#advAmount").value = ""; $("#advNote").value = ""; $("#advAmount").classList.remove("invalid");
+    $("#advDate").value = advDefaultDate(advCtx.month);
+    fillAdvMonths(empId, advCtx.month);
+    advMsg("");
+    renderAdvDlg();
+    $("#advDlg").showModal();
+    $("#advAmount").focus();
+  }
+  function setAdvMonth(month) {
+    if (!advCtx || !validMonth(month)) return;
+    advCtx.month = month;
+    if ($("#advMonth").value !== month) fillAdvMonths(advCtx.empId, month);
+    advMsg(""); renderAdvDlg();
+  }
+  function renderAdvDlg() {
+    if (!advCtx) return;
+    const e = empById(advCtx.empId), month = advCtx.month;
+    if (!e) { $("#advDlg").close(); return; }
+    const list = advSorted(e.id, month), total = advanceOf(e.id, month), s = summarise(e, month);
+    const others = Object.keys(state.advances).filter((m) => m !== month && advList(e.id, m).length).sort();
+    $("#advHead").textContent = `Advances · ${e.name}`;
+    $("#advList").innerHTML = (list.length
+      ? `<div class="adv-scroll"><table class="adv-list"><thead><tr><th>Date given</th><th class="num">Amount</th><th>Note</th><th></th></tr></thead><tbody>${
+          list.map((a) => `<tr><td>${esc(longDate(a.date))}</td><td class="num">${inr.format(a.amount)}</td><td class="n">${esc(a.note)}</td>
+            <td class="num"><button type="button" class="icon" data-adv-del="${esc(a.id)}" title="Remove this advance" aria-label="Remove the ${inr.format(a.amount)} advance of ${esc(advDate(a.date, month))}">×</button></td></tr>`).join("")
+        }</tbody><tfoot><tr><td>Total · ${list.length} advance${list.length > 1 ? "s" : ""}</td><td class="num">${inr.format(total)}</td><td colspan="2"></td></tr></tfoot></table></div>`
+      : `<p class="muted">No advances to deduct from ${esc(e.name)}'s ${monthLong(month)} salary yet.</p>`) +
+      `<div class="adv-net" style="margin-top:12px"><span>${monthLabel(month)} salary earned <b>${inr.format(s.pay)}</b></span><span>− Advances <b>${inr.format(total)}</b></span><span class="net">= Net payable <b>${inr.format(s.net)}</b></span></div>` +
+      (others.length ? `<div class="adv-other"><span>Also deducting from:</span>${others.map((m) => `<button type="button" data-adv-month="${m}" title="Show the advances deducted from ${monthLong(m)} salary">${monthLabel(m)} · ${inr.format(advanceOf(e.id, m))}</button>`).join("")}</div>` : "");
+    updateAdvAddLabel();
+  }
+  $("#advMonth").addEventListener("change", (ev) => setAdvMonth(ev.target.value));
+  $("#advAmount").addEventListener("input", (ev) => {
+    ev.target.classList.toggle("invalid", parseMoney(ev.target.value) === null);
+    advMsg(""); updateAdvAddLabel();
+  });
+  $("#advForm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    if (!advCtx) return;
+    const amtEl = $("#advAmount"), n = Math.round(parseMoney(amtEl.value) || 0);
+    if (!(n > 0)) { amtEl.classList.add("invalid"); amtEl.focus(); advMsg("Type the advance amount first, e.g. 3000.", true); return; }
+    const e = empById(advCtx.empId), month = advCtx.month;
+    const map = (state.advances[month] ||= {});
+    (map[e.id] ||= []).push({ id: uid(), amount: n, date: $("#advDate").value || advDefaultDate(month), note: $("#advNote").value.trim().slice(0, 120), at: Date.now() });
+    save(); render(); renderAdvDlg();
+    amtEl.value = ""; $("#advNote").value = ""; updateAdvAddLabel(); amtEl.focus();
+    advMsg(`✓ ${inr.format(n)} advance saved. It comes off ${e.name}'s ${monthLong(month)} salary. Add another, or press Done.`);
+  });
+  $("#advList").addEventListener("click", (ev) => {
+    const mb = ev.target.closest("[data-adv-month]");
+    if (mb) { setAdvMonth(mb.dataset.advMonth); return; }
+    const b = ev.target.closest("[data-adv-del]");
+    if (!b || !advCtx) return;
+    const e = empById(advCtx.empId), month = advCtx.month, list = advList(e.id, month);
+    const a = list.find((x) => x.id === b.dataset.advDel);
+    if (!a || !confirm(`Remove the ${inr.format(a.amount)} advance given to ${e.name} on ${longDate(a.date)}?`)) return;
+    list.splice(list.indexOf(a), 1);
+    if (!list.length) delete state.advances[month][e.id];
+    if (!Object.keys(state.advances[month] || {}).length) delete state.advances[month];
+    save(); render(); renderAdvDlg();
+    advMsg(`Removed the ${inr.format(a.amount)} advance.`);
+  });
+  $("#advClose").addEventListener("click", () => $("#advDlg").close());
+  $("#advDlg").addEventListener("close", () => { advCtx = null; });
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest && ev.target.closest("[data-adv-open]");
+    if (b) { ev.preventDefault(); openAdvances(b.dataset.advOpen); }
+  });
+  $("#sumTable").addEventListener("click", (ev) => {
+    const a = ev.target.closest("[data-open]");
+    if (!a) return;
+    ev.preventDefault();
+    state.ui.emp = a.dataset.open;
+    setTab("attendance");
+  });
+
+  // ---------- UI: salary from hours ----------
+  function renderQuick() {
+    const q = state.quick, S = state.settings, month = state.ui.month;
+    const monthly = q.basis !== "hourly";
+    const monthDays = monthly ? calDays(month) : workingDays(month);
+    if (document.activeElement !== $("#qBasis")) $("#qBasis").value = q.basis;
+    for (const [id, k] of [["#qAmount", "amount"], ["#qHours", "hours"], ["#qDays", "days"]]) {
+      if (document.activeElement !== $(id)) $(id).value = q[k] ?? "";
+    }
+    $("#qDays").placeholder = String(monthDays);
+    $("#qAmountLabel").textContent = monthly ? "Monthly salary (₹)" : "Hourly rate (₹)";
+    $("#qDaysLabel").textContent = monthly ? "Days in the month (Sundays are paid leave)" : "Working days in the month";
+    $("#qDaysWrap").classList.toggle("hidden", !monthly && S.otMult === 1);
+    const days = Number(q.days) > 0 ? Math.round(Number(q.days)) : monthDays;
+    const amount = Number(q.amount);
+    const mins = parseHours(q.hours);
+    $("#qHours").classList.toggle("invalid", mins === null);
+    const out = $("#qResult");
+    if (!(amount > 0) || mins == null) {
+      out.innerHTML = mins === null
+        ? `<span class="warn">Can't read the hours. Type them like 250 or 250:30.</span>`
+        : `<span class="muted">Enter the pay and the hours worked to see the salary.</span>`;
+      return;
+    }
+    const hourly = monthly ? amount / days / S.paidHours : amount;
+    const ot = monthly ? (S.otDivisor > 0 ? amount / S.otDivisor : 0) : amount * S.otMult;
+    const p = payFromHours(hourly, ot, mins, Math.round(days * S.paidHours * 60));
+    const lines = [];
+    if (monthly) lines.push(`Full month: ${days} days × ${S.paidHours} h = ${dur(p.std)}. ${inr.format(amount)} ÷ ${days * S.paidHours} h = ${inr2.format(hourly)} per hour`);
+    if (p.extra) {
+      lines.push(`${dur(p.regular)} × ${inr2.format(hourly)} = ${inr2.format(p.regPay)}`);
+      lines.push(`Overtime: ${dur(p.extra)} × ${inr2.format(ot)}${monthly ? ` (salary ÷ ${S.otDivisor})` : ` (× ${S.otMult})`} = ${inr2.format(p.otPay)}`);
+    } else {
+      lines.push(`${dur(mins)} (${hrs(mins)} h) × ${inr2.format(hourly)} = ${inr.format(p.pay)}`);
+    }
+    if (monthly) {
+      const gap = mins - p.std;
+      lines.push(gap === 0 ? `Exactly a full month (${dur(p.std)}).`
+        : gap < 0 ? `${dur(-gap)} short of a full month (${dur(p.std)}).`
+        : `${dur(gap)} overtime above a full month (${dur(p.std)}).`);
+    }
+    out.innerHTML = `<div class="muted" style="font-size:12px">Salary payable</div><div class="big">${inr.format(p.pay)}</div>
+      <div class="lines">${lines.map((l) => `<div>${esc(l)}</div>`).join("")}</div>`;
+  }
+  $("#qBasis").addEventListener("change", (ev) => { state.quick.basis = ev.target.value; save(); renderQuick(); });
+  for (const [id, k] of [["#qAmount", "amount"], ["#qHours", "hours"], ["#qDays", "days"]]) {
+    $(id).addEventListener("input", (ev) => { state.quick[k] = ev.target.value; save(); renderQuick(); });
+  }
+
+  function renderHours() {
+    renderQuick();
+    const has = state.employees.length > 0;
+    $("#hrsEmpty").classList.toggle("hidden", has);
+    $("#hrsBody").classList.toggle("hidden", !has);
+    if (!has) return;
+    const month = state.ui.month, map = state.hours[month] || {};
+    $("#hrsMonth").textContent = monthLabel(month);
+    $("#hrsTable tbody").innerHTML = state.employees.map((e) => `<tr data-emp="${esc(e.id)}">
+        <td><b>${esc(e.name)}</b></td>
+        <td>${e.rateType === "hourly" ? `${inr2.format(e.rate || 0)}/hr` : `${inr.format(e.rate || 0)}/month`}</td>
+        <td class="num">${inr2.format(hourlyRate(e, month))}</td>
+        <td class="num"><input class="hours" data-hours inputmode="decimal" placeholder="e.g. 250" value="${esc(map[e.id] || "")}" aria-label="Hours worked by ${esc(e.name)}"></td>
+        <td class="num" data-c="std"></td><td class="num" data-c="extra"></td><td class="num" data-c="pay"></td>
+        <td class="num">${advCell(e, month)}</td><td class="num" data-c="net"></td>
+      </tr>`).join("");
+    $$("#hrsTable tbody tr").forEach(paintHoursRow);
+    hoursTotals();
+    const S = state.settings;
+    $("#hrsRule").textContent =
+      `Type each person's total hours for ${monthLabel(month)} (e.g. 250 or 250:30). For monthly salaries a full month is ${calDays(month)} days × ${S.paidHours} h = ${dur(calDays(month) * S.paidHours * 60)}, with every Sunday counted as ${S.paidHours} h of paid leave (include it). ` +
+      `Hourly rate = monthly salary ÷ ${calDays(month) * S.paidHours} h. Hours above a full month are overtime, paid at monthly salary ÷ ${S.otDivisor} per hour. Advances are taken off the salary to give the net payable (the same advances as on the Monthly salary tab). Saved automatically.`;
+  }
+  function paintHoursRow(tr) {
+    const month = state.ui.month;
+    const e = state.employees.find((x) => x.id === tr.dataset.emp);
+    const input = tr.querySelector("[data-hours]");
+    const mins = parseHours(input.value);
+    input.classList.toggle("invalid", mins === null);
+    const cell = (c) => tr.querySelector(`[data-c="${c}"]`);
+    if (mins == null) {
+      cell("std").textContent = dur(fullMonthMins(e, month));
+      cell("extra").textContent = "";
+      cell("pay").innerHTML = mins === null ? `<span class="warn">Can't read hours</span>` : "";
+      cell("net").textContent = "";
+      return;
+    }
+    const p = hoursPay(e, month, mins);
+    cell("std").textContent = dur(p.std);
+    cell("extra").innerHTML = p.extra ? `<span class="pos">${dur(p.extra)}</span>` : dur(0);
+    cell("pay").textContent = inr.format(p.pay);
+    const net = Math.round(p.pay - advanceOf(e.id, month));
+    cell("net").innerHTML = `<b${net < 0 ? ' class="neg"' : ""}>${inr.format(net)}</b>`;
+  }
+  function hoursTotals() {
+    const month = state.ui.month, map = state.hours[month] || {};
+    let tMins = 0, tPay = 0, tAdv = 0, tNet = 0, n = 0;
+    for (const e of state.employees) {
+      const mins = parseHours(map[e.id]);
+      if (mins == null) continue;
+      const pay = hoursPay(e, month, mins).pay, adv = advanceOf(e.id, month);
+      n++; tMins += mins; tPay += pay; tAdv += adv; tNet += Math.round(pay - adv);
+    }
+    $("#hrsTable tfoot").innerHTML = `<tr><td colspan="3">Total · ${n} of ${state.employees.length} entered</td>
+      <td class="num">${dur(tMins)}</td><td></td><td></td><td class="num">${inr.format(tPay)}</td>
+      <td class="num">${tAdv ? inr.format(Math.round(tAdv)) : "–"}</td><td class="num">${inr.format(tNet)}</td></tr>`;
+  }
+  $("#hrsTable tbody").addEventListener("input", (ev) => {
+    if (!ev.target.matches("[data-hours]")) return;
+    const tr = ev.target.closest("tr[data-emp]");
+    const month = state.ui.month;
+    const map = (state.hours[month] ||= {});
+    const v = ev.target.value.trim();
+    if (v) map[tr.dataset.emp] = v; else delete map[tr.dataset.emp];
+    save(); paintHoursRow(tr); hoursTotals();
+  });
+  $("#hrsFillBtn").addEventListener("click", () => {
+    const month = state.ui.month;
+    const map = (state.hours[month] ||= {});
+    let n = 0;
+    for (const e of state.employees) {
+      if (map[e.id]) continue;
+      const s = summarise(e, month);
+      if (s.paidTotal > 0) { map[e.id] = String(+(s.paidTotal / 60).toFixed(2)); n++; }
+    }
+    if (!n) { toast("Nothing to fill. Either every box already has hours, or there's no attendance for this month."); return; }
+    save(); renderHours(); toast(`Filled hours for ${n} employee${n > 1 ? "s" : ""} from their attendance.`);
+  });
+  $("#hrsClearBtn").addEventListener("click", () => {
+    const month = state.ui.month;
+    if (!state.hours[month] || !Object.keys(state.hours[month]).length) { toast("No hours entered for this month."); return; }
+    if (!confirm(`Clear all hours typed for ${monthLabel(month)}? (Daily attendance isn't touched.)`)) return;
+    delete state.hours[month]; save(); renderHours();
+  });
+  $("#hrsExportBtn").addEventListener("click", () => {
+    const month = state.ui.month, map = state.hours[month] || {};
+    const lines = [["Month", "Employee", "Pay basis", "Amount", "Days counted", "Hourly rate", "Hours worked", "Standard month (h)", "Overtime hours", "Overtime rate", "Salary", "Advance", "Net payable"].join(",")];
+    let total = 0, tAdv = 0, tNet = 0;
+    for (const e of state.employees) {
+      const mins = parseHours(map[e.id]);
+      if (mins == null) continue;
+      const hourly = hourlyRate(e, month);
+      const p = hoursPay(e, month, mins), adv = advanceOf(e.id, month), net = Math.round(p.pay - adv);
+      total += p.pay; tAdv += adv; tNet += net;
+      lines.push([month, e.name, e.rateType, e.rate, isMonthly(e) ? calDays(month) : workingDays(month), num2(hourly), hrs(mins), hrs(p.std), hrs(p.extra), num2(otRate(e)), p.pay, num2(adv), net].map(csvCell).join(","));
+    }
+    if (lines.length === 1) { toast("Type some hours first."); return; }
+    lines.push(["", "TOTAL", "", "", "", "", "", "", "", "", total, num2(tAdv), tNet].join(","));
+    download(`salary-from-hours-${month}.csv`, lines.join("\r\n"));
+  });
+
+  // ---------- UI: employees ----------
+  let editingId = null;
+  function renderEmployees() {
+    const month = state.ui.month;
+    $("#empTable tbody").innerHTML = state.employees.length
+      ? state.employees.map((e) => `<tr>
+          <td>${esc(e.name)}</td>
+          <td>${e.rateType === "hourly" ? "Hourly" : "Monthly"}</td>
+          <td class="num">${e.rateType === "hourly" ? inr2.format(e.rate || 0) + "/hr" : inr.format(e.rate || 0)}</td>
+          <td class="num">${inr2.format(hourlyRate(e, month))}</td>
+          <td class="num">${inr2.format(otRate(e))}</td>
+          <td class="noprint" style="text-align:right">
+            <button class="icon" data-edit="${esc(e.id)}">Edit</button>
+            <button class="icon danger" data-del="${esc(e.id)}">Delete</button>
+          </td></tr>`).join("")
+      : `<tr><td colspan="6" class="empty">No employees yet. Add the first one above.</td></tr>`;
+    $("#empRule").textContent =
+      `For a monthly salary, the hourly rate = salary ÷ (${calDays(month)} days in ${monthLabel(month)} × ${state.settings.paidHours} h); weekly off (${state.settings.weeklyOff.map((d) => DOW[d]).join(", ") || "none"}) is paid leave. Overtime is paid at salary ÷ ${state.settings.otDivisor} per hour.`;
+  }
+  function syncRateLabel() {
+    $("#empRateLabel").textContent = $("#empType").value === "hourly" ? "Hourly rate (₹)" : "Monthly salary (₹)";
+  }
+  $("#empType").addEventListener("change", syncRateLabel);
+  function resetEmpForm() {
+    editingId = null;
+    $("#empForm").reset();
+    syncRateLabel();
+    $("#empSubmit").textContent = "Add employee";
+    $("#empCancel").classList.add("hidden");
+  }
+  $("#empForm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const name = $("#empName").value.trim();
+    const rateType = $("#empType").value;
+    const rate = Number($("#empRate").value);
+    if (!name || !(rate >= 0)) return;
+    const dupe = state.employees.find((e) => e.name.toLowerCase() === name.toLowerCase() && e.id !== editingId);
+    if (dupe) { toast(`"${name}" already exists. Use a different name.`); return; }
+    if (editingId) {
+      Object.assign(state.employees.find((e) => e.id === editingId), { name, rateType, rate });
+      toast(`Updated ${name}.`);
+    } else {
+      const e = { id: uid(), name, rateType, rate };
+      state.employees.push(e);
+      if (!state.ui.emp) state.ui.emp = e.id;
+      toast(`Added ${name}.`);
+    }
+    save(); resetEmpForm(); renderEmployees();
+    $("#empName").focus();
+  });
+  $("#empCancel").addEventListener("click", resetEmpForm);
+  $("#empTable").addEventListener("click", (ev) => {
+    const ed = ev.target.closest("[data-edit]");
+    const del = ev.target.closest("[data-del]");
+    if (ed) {
+      const e = state.employees.find((x) => x.id === ed.dataset.edit);
+      editingId = e.id;
+      $("#empName").value = e.name; $("#empType").value = e.rateType; $("#empRate").value = e.rate;
+      syncRateLabel();
+      $("#empSubmit").textContent = "Save changes";
+      $("#empCancel").classList.remove("hidden");
+      $("#empName").focus();
+    } else if (del) {
+      const e = state.employees.find((x) => x.id === del.dataset.del);
+      const n = Object.keys(state.entries[e.id] || {}).length;
+      if (!confirm(`Delete ${e.name}${n ? ` and their ${n} attendance entries` : ""}? This can't be undone.`)) return;
+      state.employees = state.employees.filter((x) => x.id !== e.id);
+      delete state.entries[e.id];
+      for (const m of Object.keys(state.hours)) delete state.hours[m][e.id];
+      for (const m of Object.keys(state.advances)) { delete state.advances[m][e.id]; if (!Object.keys(state.advances[m]).length) delete state.advances[m]; }
+      if (state.ui.emp === e.id) state.ui.emp = null;
+      if (editingId === e.id) resetEmpForm();
+      save(); renderEmployees();
+    }
+  });
+
+  // ---------- month nav ----------
+  function setMonth(m) { if (!validMonth(m)) return; state.ui.month = m; saveView(); render(); }
+  $("#month").addEventListener("change", (ev) => setMonth(ev.target.value));
+  $("#prevMonth").addEventListener("click", () => setMonth(shiftMonth(state.ui.month, -1)));
+  $("#nextMonth").addEventListener("click", () => setMonth(shiftMonth(state.ui.month, 1)));
+
+  // ---------- CSV ----------
+  function csvCell(v) {
+    const s = String(v ?? "");
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+  function download(name, text, type = "text/csv;charset=utf-8") {
+    const blob = new Blob(["﻿" + text], { type });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  $("#exportAttBtn").addEventListener("click", () => {
+    if (!state.employees.length) { toast("Add employees first."); return; }
+    const month = state.ui.month;
+    const lines = [["Date", "Day", "Employee", "Type", "Entry", "Exit", "On site (h)", "Lunch (min)", "Paid (h)", "Short (h)", "Overtime (h)", "Note"].join(",")];
+    const std = state.settings.paidHours * 60;
+    for (const e of state.employees) {
+      const recs = state.entries[e.id] || {};
+      for (const d of daysOf(month)) {
+        const rec = recs[d.iso];
+        if (!rec) continue;
+        const r = calcDay(rec, d.off, e);
+        const work = r.status === "work";
+        lines.push([d.iso, DOW[d.dow], e.name, rec.type || "work", fmt12(rec.in), fmt12(rec.out),
+          work ? hrs(r.onsite) : "", work ? r.lunch : "", r.paid != null ? hrs(r.paid) : "",
+          work ? hrs(r.short) : "", work ? hrs(r.ot) : "", r.note || ""].map(csvCell).join(","));
+      }
+    }
+    if (lines.length === 1) { toast(`No attendance recorded for ${monthLabel(month)}.`); return; }
+    download(`attendance-${month}.csv`, lines.join("\r\n"));
+  });
+  $("#exportSumBtn").addEventListener("click", () => {
+    if (!state.employees.length) { toast("Add employees first."); return; }
+    const month = state.ui.month;
+    const lines = [["Month", "Employee", "Pay basis", "Amount", "Days counted", "Hourly rate", "Days worked", "Absent days", "Absent deduction", "Paid leave/holiday days", "Weekly offs paid",
+      "Paid hours", "Short hours", "Overtime hours", "Overtime rate", "Regular pay", "Overtime pay", "Salary earned", "Advance", "Advance details", "Net payable", "Days needing fix"].join(",")];
+    let total = 0, tAdv = 0, tNet = 0;
+    for (const e of state.employees) {
+      const s = summarise(e, month);
+      total += s.pay; tAdv += s.advance; tNet += s.net;
+      lines.push([month, e.name, e.rateType, e.rate, isMonthly(e) ? calDays(month) : workingDays(month), num2(s.hourly), s.daysWorked, s.absentDays, num2(s.absentCut), s.leaveDays, s.offDays,
+        hrs(s.paidTotal), hrs(s.short), hrs(s.ot), num2(s.otRate), num2(s.regularPay), num2(s.otPay), s.pay, num2(s.advance), advText(e.id, month), s.net, s.issues].map(csvCell).join(","));
+    }
+    lines.push(["", "TOTAL", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", total, num2(tAdv), "", tNet, ""].join(","));
+    download(`salary-summary-${month}.csv`, lines.join("\r\n"));
+  });
+
+  function parseCsv(text) {
+    const rows = []; let row = [], cell = "", q = false;
+    text = text.replace(/^﻿/, "");
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); rows.push(row); row = []; cell = "";
+      } else cell += c;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows.map((r) => r.map((x) => x.trim())).filter((r) => r.some((x) => x !== ""));
+  }
+  function parseDate(s) {
+    let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(s);
+    let y, mo, d;
+    if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if ((m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(s))) { d = +m[1]; mo = +m[2]; y = +m[3]; } // Indian DD-MM-YYYY
+    else return null;
+    const iso = `${y}-${pad2(mo)}-${pad2(d)}`;
+    return validDay(iso) ? iso : null;
+  }
+  function parseTime(s) {
+    s = (s || "").trim().toLowerCase().replace(/\./g, ":");
+    if (!s) return "";
+    const m = /^(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*(am|pm|a|p)?$/.exec(s);
+    if (!m) return null;
+    let h = +m[1]; const mi = m[2] ? +m[2] : 0; const ap = m[3];
+    if (ap) { if (h < 1 || h > 12) return null; if (ap[0] === "p" && h !== 12) h += 12; if (ap[0] === "a" && h === 12) h = 0; }
+    else if (!m[2]) return null; // a bare number like "9" is ambiguous
+    if (h > 23 || mi > 59) return null;
+    return `${pad2(h)}:${pad2(mi)}`;
+  }
+  $("#importBtn").addEventListener("click", () => $("#importFile").click());
+  $("#importFile").addEventListener("change", async (ev) => {
+    const file = ev.target.files[0];
+    ev.target.value = "";
+    if (!file) return;
+    const rows = parseCsv(await file.text());
+    if (rows.length && /date/i.test(rows[0][0] || "")) rows.shift();
+    let ok = 0; const bad = []; const created = []; const months = new Set();
+    rows.forEach((r, i) => {
+      const line = i + 2;
+      const [ds, name, ins, outs] = r;
+      const date = parseDate(ds || "");
+      const tin = parseTime(ins), tout = parseTime(outs);
+      if (!date || !name || tin === null || tout === null || (!tin && !tout)) { bad.push(line); return; }
+      let emp = state.employees.find((e) => e.name.toLowerCase() === name.toLowerCase());
+      if (!emp) { emp = { id: uid(), name, rateType: "monthly", rate: 0 }; state.employees.push(emp); created.push(name); }
+      writeRecord(emp.id, date, { type: "work", in: tin, out: tout });
+      months.add(date.slice(0, 7)); ok++;
+    });
+    if (months.size && !months.has(state.ui.month)) state.ui.month = [...months].sort().pop();
+    save();
+    render();
+    let msg = `Imported ${ok} day${ok === 1 ? "" : "s"}.`;
+    if (created.length) msg += `\nNew employees added with ₹0 pay. Set their salary in Employees: ${created.join(", ")}.`;
+    if (bad.length) msg += `\nSkipped ${bad.length} row${bad.length > 1 ? "s" : ""} that couldn't be read (line ${bad.slice(0, 8).join(", ")}${bad.length > 8 ? "…" : ""}). Expected: date, employee, entry, exit.`;
+    toast(msg, 9000);
+  });
+
+  // ---------- settings ----------
+  const dlg = $("#settingsDlg");
+  $("#sOff").innerHTML = DOW.map((d, i) => `<label><input type="checkbox" value="${i}"> ${d}</label>`).join("");
+  $("#settingsBtn").addEventListener("click", () => {
+    const S = state.settings;
+    $("#sPaid").value = S.paidHours; $("#sLunch").value = S.lunchMin; $("#sThreshold").value = S.lunchThresholdH;
+    $("#sOt").value = S.otMult; $("#sOtDiv").value = S.otDivisor; $("#sIn").value = S.defIn; $("#sOut").value = S.defOut;
+    $$("#sOff input").forEach((c) => (c.checked = S.weeklyOff.includes(+c.value)));
+    renderSaveStatus();
+    dlg.showModal();
+  });
+  $("#settingsForm").addEventListener("submit", (ev) => {
+    if (ev.submitter && ev.submitter.value !== "save") return;
+    const off = $$("#sOff input").filter((c) => c.checked).map((c) => +c.value);
+    if (off.length >= 7) { ev.preventDefault(); toast("At least one day must be a working day."); return; }
+    state.settings = {
+      ...state.settings,
+      paidHours: Number($("#sPaid").value) || DEFAULTS.paidHours,
+      lunchMin: Math.max(0, Number($("#sLunch").value) || 0),
+      lunchThresholdH: Math.max(0, Number($("#sThreshold").value) || 0),
+      otMult: Math.max(0, Number($("#sOt").value)),
+      otDivisor: Math.max(1, Number($("#sOtDiv").value) || DEFAULTS.otDivisor),
+      defIn: $("#sIn").value || DEFAULTS.defIn,
+      defOut: $("#sOut").value || DEFAULTS.defOut,
+      weeklyOff: off,
+    };
+    save(); render(); toast("Settings saved.");
+  });
+  $("#backupBtn").addEventListener("click", () => {
+    const stamp = new Date().toISOString().slice(0, 10);
+    download(`salary-calculator-backup-${stamp}.json`, JSON.stringify(state, null, 2), "application/json");
+  });
+  $("#restoreBtn").addEventListener("click", () => $("#restoreFile").click());
+  $("#restoreFile").addEventListener("change", async (ev) => {
+    const file = ev.target.files[0];
+    ev.target.value = "";
+    if (!file) return;
+    try {
+      const data = JSON.parse((await file.text()).replace(/^﻿/, ""));
+      if (!data || !Array.isArray(data.employees)) throw new Error("not a backup");
+      if (!confirm(`Replace everything with this backup (${data.employees.length} employees)?`)) return;
+      try { await putBackup("before-restore"); } catch (err) { /* carry on */ }
+      state = normalise(data); state.ui.day = todayIso(); save(); dlg.close(); render(); toast("Backup restored.");
+    } catch (e) { toast("That file isn't a Salary Calculator backup."); }
+  });
+  $("#resetBtn").addEventListener("click", async () => {
+    if (!confirm("Delete ALL employees, attendance, hours and settings?\n\nA backup is saved first (see the Backups tab), so you can still get it back.")) return;
+    try { await putBackup("before-delete"); } catch (err) { /* carry on */ }
+    state = normalise(null); state.ui.day = todayIso(); save(); dlg.close(); setTab("employees"); toast("All data deleted.");
+  });
+
+  // =====================================================================
+  //  12-hour clock, fancy dropdowns, theme, live clock, backups
+  // =====================================================================
+  const SVG = {
+    chev: '<svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+    check: '<svg class="ic fs-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>',
+    clock: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    sun: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    moon: '<svg class="ic" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  };
+
+  // ---------- 12-hour clock helpers (data is still stored as 24-hour "HH:MM") ----------
+  function fmt12(hhmm) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || "");
+    if (!m) return "";
+    const h = +m[1];
+    return `${h % 12 || 12}:${m[2]} ${h >= 12 ? "PM" : "AM"}`;
+  }
+  function to24(h12, min, ap) { return `${pad2((h12 % 12) + (ap === "PM" ? 12 : 0))}:${pad2(min)}`; }
+  function defaultTime(kind) { return kind === "out" ? state.settings.defOut : state.settings.defIn; }
+  function kindOf(inp) { return inp.dataset.f === "out" || inp.id === "sOut" ? "out" : "in"; }
+  // "9:30 pm", "930p", "9", "21:30" -> "21:30".  null = can't read it, "" = blank.
+  // Without am/pm, 1-11 takes the period already showing (or the usual one for entry / exit).
+  function parseClock(str, kind, current) {
+    const s = String(str || "").trim().toLowerCase().replace(/\./g, ":").replace(/\s+/g, "");
+    if (!s) return "";
+    const m = /^(\d{1,2})(?::?(\d{2}))?(a|p|am|pm)?$/.exec(s);
+    if (!m) return null;
+    const h = +m[1], mi = m[2] != null ? +m[2] : 0, ap = m[3] ? m[3][0] : null;
+    if (mi > 59) return null;
+    if (ap) return h < 1 || h > 12 ? null : to24(h, mi, ap === "p" ? "PM" : "AM");
+    if (h > 23) return null;
+    if (h >= 13 || h === 0) return `${pad2(h)}:${pad2(mi)}`;
+    if (h === 12) return `12:${pad2(mi)}`;
+    const ref = toMin(current) ?? toMin(defaultTime(kind));
+    return to24(h, mi, ref >= 720 ? "PM" : "AM");
+  }
+  const fire = (el) => el.dispatchEvent(new Event("change", { bubbles: true }));
+
+  // ---------- one floating menu at a time (dropdown lists and the clock picker) ----------
+  let openMenu = null;
+  function closeMenu() {
+    if (!openMenu) return;
+    const m = openMenu; openMenu = null;
+    m.el.remove();
+    if (m.onClose) m.onClose();
+  }
+  function placeMenu(el, anchor, minW) {
+    const r = anchor.getBoundingClientRect();
+    el.style.minWidth = Math.max(minW || 0, r.width) + "px";
+    el.style.left = "0px"; el.style.top = "0px";
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+    let top = r.bottom + 6;
+    if (top + h > window.innerHeight - 8) top = r.top - h - 6 > 8 ? r.top - h - 6 : Math.max(8, window.innerHeight - h - 8);
+    el.style.left = left + "px"; el.style.top = top + "px";
+  }
+  function toggleMenu(anchor, build, opts = {}) {
+    if (openMenu && openMenu.anchor === anchor) { closeMenu(); return null; }
+    closeMenu();
+    const el = build(closeMenu);
+    (anchor.closest("dialog[open]") || document.body).appendChild(el);
+    openMenu = { el, anchor, onClose: opts.onClose };
+    placeMenu(el, anchor, opts.minWidth);
+    return el;
+  }
+  document.addEventListener("pointerdown", (e) => {
+    if (openMenu && !openMenu.el.contains(e.target) && !openMenu.anchor.contains(e.target)) closeMenu();
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !openMenu) return;
+    e.preventDefault(); e.stopPropagation();
+    const a = openMenu.anchor; closeMenu();
+    const f = a.querySelector("button, input"); if (f) f.focus();
+  }, true);
+  window.addEventListener("resize", closeMenu);
+  document.addEventListener("scroll", (e) => { if (openMenu && !openMenu.el.contains(e.target)) closeMenu(); }, true);
+
+  // ---------- fancy dropdown: wraps every <select>, the real <select> stays as the source of truth ----------
+  const SEL_VALUE = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+  const DOT_VALUES = new Set(["work", "leave", "holiday", "absent", "monthly", "hourly"]);
+  function enhanceSelect(sel) {
+    if (sel.dataset.fs) return;
+    sel.dataset.fs = "1";
+    const wrap = document.createElement("div");
+    wrap.className = "fs" + (sel.dataset.f === "type" ? " fs-pill" : "");
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "fs-btn";
+    btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+    const al = sel.getAttribute("aria-label"); if (al) btn.setAttribute("aria-label", al);
+    btn.innerHTML = `<span class="fs-dot"></span><span class="fs-label"></span>${SVG.chev}`;
+    wrap.appendChild(btn);
+    sel.classList.add("fs-native");
+    sel.after(wrap);
+    const lab = btn.querySelector(".fs-label");
+    const sync = () => {
+      const o = sel.options[sel.selectedIndex];
+      lab.textContent = o ? o.textContent : "";
+      wrap.dataset.v = sel.value;
+      wrap.classList.toggle("no-dot", !DOT_VALUES.has(sel.value));
+      btn.disabled = sel.disabled;
+    };
+    Object.defineProperty(sel, "value", { configurable: true, get() { return SEL_VALUE.get.call(this); }, set(v) { SEL_VALUE.set.call(this, v); sync(); } });
+    new MutationObserver(sync).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
+    sync();
+    const choose = (v) => { if (v !== sel.value) { sel.value = v; fire(sel); } else sync(); };
+    const open = () => {
+      if (btn.disabled) return;
+      btn.setAttribute("aria-expanded", "true");
+      const menu = toggleMenu(wrap, (close) => {
+        const el = document.createElement("div");
+        el.className = "fs-menu"; el.setAttribute("role", "listbox"); el.tabIndex = -1;
+        [...sel.options].forEach((o, i) => {
+          const d = document.createElement("div");
+          d.className = "fs-opt" + (DOT_VALUES.has(o.value) ? "" : " no-dot");
+          d.setAttribute("role", "option"); d.dataset.v = o.value; d.dataset.i = i;
+          d.setAttribute("aria-selected", String(i === sel.selectedIndex));
+          if (o.disabled) d.setAttribute("aria-disabled", "true");
+          d.innerHTML = `<span class="fs-dot"></span><span class="fs-text"></span>${SVG.check}`;
+          d.querySelector(".fs-text").textContent = o.textContent;
+          el.appendChild(d);
+        });
+        const opts = [...el.children];
+        let active = Math.max(0, sel.selectedIndex), buf = "", bufT;
+        const setActive = (i) => { active = i; opts.forEach((x, j) => x.classList.toggle("active", j === i)); if (opts[i]) opts[i].scrollIntoView({ block: "nearest" }); };
+        const pick = (o) => { if (!o || o.getAttribute("aria-disabled")) return; close(); choose(o.dataset.v); btn.focus(); };
+        el.addEventListener("pointermove", (e) => { const o = e.target.closest(".fs-opt"); if (o && +o.dataset.i !== active) setActive(+o.dataset.i); });
+        el.addEventListener("click", (e) => pick(e.target.closest(".fs-opt")));
+        el.addEventListener("keydown", (e) => {
+          const n = opts.length;
+          const move = (dir) => { let i = active, guard = 0; do { i = (i + dir + n) % n; guard++; } while (opts[i].getAttribute("aria-disabled") && guard < n); setActive(i); };
+          if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+          else if (e.key === "Home") { e.preventDefault(); setActive(0); }
+          else if (e.key === "End") { e.preventDefault(); setActive(n - 1); }
+          else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(opts[active]); }
+          else if (e.key === "Tab") close();
+          else if (e.key.length === 1) {
+            buf += e.key.toLowerCase(); clearTimeout(bufT); bufT = setTimeout(() => (buf = ""), 600);
+            const i = opts.findIndex((x) => x.textContent.toLowerCase().startsWith(buf)); if (i >= 0) setActive(i);
+          }
+        });
+        el.focusFirst = () => { el.focus({ preventScroll: true }); setActive(active); };
+        return el;
+      }, { minWidth: 190, onClose: () => btn.setAttribute("aria-expanded", "false") });
+      if (menu) menu.focusFirst(); else btn.setAttribute("aria-expanded", "false");
+    };
+    btn.addEventListener("click", open);
+    btn.addEventListener("keydown", (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(); } });
+  }
+
+  // ---------- 12-hour time field: wraps every <input type="time"> ----------
+  const INPUT_VALUE = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  function enhanceTime(inp) {
+    if (inp.dataset.t12) return;
+    inp.dataset.t12 = "1";
+    const kind = kindOf(inp);
+    const wrap = document.createElement("div"); wrap.className = "t12";
+    const text = document.createElement("input");
+    text.type = "text"; text.className = "t12-in"; text.autocomplete = "off"; text.spellcheck = false; text.placeholder = "-- : -- --";
+    const al = inp.getAttribute("aria-label"); if (al) text.setAttribute("aria-label", al);
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "t12-btn"; btn.setAttribute("aria-label", "Open clock"); btn.innerHTML = SVG.clock;
+    wrap.append(text, btn);
+    inp.classList.add("fs-native");
+    inp.after(wrap);
+    const sync = () => { text.value = fmt12(inp.value); text.disabled = btn.disabled = inp.disabled; };
+    Object.defineProperty(inp, "value", { configurable: true, get() { return INPUT_VALUE.get.call(this); }, set(v) { INPUT_VALUE.set.call(this, v); sync(); } });
+    new MutationObserver(sync).observe(inp, { attributes: true, attributeFilter: ["disabled", "value"] });
+    sync();
+    const commit = (v) => { if (v === inp.value) { sync(); return; } inp.value = v; fire(inp); };
+    text.addEventListener("change", (e) => {
+      e.stopPropagation();
+      const v = parseClock(text.value, kind, inp.value);
+      if (v === null) {
+        text.classList.add("invalid"); setTimeout(() => text.classList.remove("invalid"), 1000);
+        toast("Couldn't read that time. Try 9:30 AM or 6:15 PM.");
+        sync(); return;
+      }
+      commit(v);
+    });
+    text.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        const base = toMin(inp.value) ?? toMin(defaultTime(kind));
+        const n = (((base + (e.shiftKey ? 60 : 5) * (e.key === "ArrowUp" ? 1 : -1)) % 1440) + 1440) % 1440;
+        commit(`${pad2(Math.floor(n / 60))}:${pad2(n % 60)}`);
+      } else if (e.key === "Escape") sync();
+    });
+    text.addEventListener("focus", () => text.select());
+    btn.addEventListener("click", () => openClock(inp, wrap, kind, commit));
+  }
+  function openClock(inp, anchor, kind, commit) {
+    if (inp.disabled) return;
+    toggleMenu(anchor, (close) => {
+      const menu = document.createElement("div");
+      menu.className = "tp-menu"; menu.setAttribute("role", "dialog"); menu.setAttribute("aria-label", "Choose a time");
+      const read = () => { const t = toMin(inp.value) ?? toMin(defaultTime(kind)); const h = Math.floor(t / 60); return { h: h % 12 || 12, m: t % 60, ap: h >= 12 ? "PM" : "AM" }; };
+      let sel = read();
+      const apply = () => commit(to24(sel.h, sel.m, sel.ap));
+      menu.innerHTML =
+        `<div class="tp-top"><div class="tp-time"></div><div class="tp-ampm"><button type="button" data-ap="AM">AM</button><button type="button" data-ap="PM">PM</button></div></div>` +
+        `<div class="tp-lbl">Hour</div><div class="tp-grid">${[...Array(12)].map((_, i) => `<button type="button" data-h="${i + 1}">${i + 1}</button>`).join("")}</div>` +
+        `<div class="tp-lbl">Minute</div><div class="tp-grid">${[...Array(12)].map((_, i) => `<button type="button" data-m="${i * 5}">${pad2(i * 5)}</button>`).join("")}</div>` +
+        `<div class="tp-foot"><button type="button" data-a="clear">Clear</button><button type="button" data-a="now">Now</button><button type="button" class="primary" data-a="done">Done</button></div>`;
+      const paintMenu = () => {
+        const has = !!inp.value;
+        if (has) sel = read();
+        const t = menu.querySelector(".tp-time");
+        t.textContent = has ? fmt12(inp.value) : "--:--"; t.classList.toggle("empty", !has);
+        menu.querySelectorAll("[data-ap]").forEach((b) => b.setAttribute("aria-pressed", String(has && b.dataset.ap === sel.ap)));
+        menu.querySelectorAll("[data-h]").forEach((b) => b.setAttribute("aria-pressed", String(has && +b.dataset.h === sel.h)));
+        menu.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(has && +b.dataset.m === sel.m)));
+      };
+      menu.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.ap) { sel.ap = b.dataset.ap; apply(); }
+        else if (b.dataset.h) { sel.h = +b.dataset.h; apply(); }
+        else if (b.dataset.m !== undefined) { sel.m = +b.dataset.m; apply(); close(); return; }
+        else if (b.dataset.a === "clear") { commit(""); close(); return; }
+        else if (b.dataset.a === "now") commit(nowHHMM());
+        else if (b.dataset.a === "done") { if (!inp.value) apply(); close(); return; }
+        paintMenu();
+      });
+      paintMenu();
+      return menu;
+    });
+  }
+
+  // ---------- enhance everything now and whatever gets drawn later ----------
+  function enhanceAll(root) {
+    if (!root || root.nodeType !== 1) return;
+    if (root.matches("select")) enhanceSelect(root);
+    else if (root.matches('input[type="time"]')) enhanceTime(root);
+    root.querySelectorAll("select:not([data-fs])").forEach(enhanceSelect);
+    root.querySelectorAll('input[type="time"]:not([data-t12])').forEach(enhanceTime);
+  }
+  enhanceAll(document.body);
+  new MutationObserver((muts) => { for (const m of muts) m.addedNodes.forEach(enhanceAll); }).observe(document.body, { childList: true, subtree: true });
+
+  // ---------- Export / Print menus ----------
+  const closeDd = (dd) => { dd.classList.remove("open"); $(".dd-toggle", dd).setAttribute("aria-expanded", "false"); };
+  $$(".dd").forEach((dd) => {
+    $(".dd-toggle", dd).addEventListener("click", () => {
+      const open = !dd.classList.contains("open");
+      $$(".dd.open").forEach(closeDd);
+      dd.classList.toggle("open", open);
+      $(".dd-toggle", dd).setAttribute("aria-expanded", String(open));
+    });
+  });
+  document.addEventListener("click", (e) => {
+    const item = e.target.closest(".dd-menu button");
+    $$(".dd.open").forEach((dd) => { if (item || !dd.contains(e.target)) closeDd(dd); });
+  });
+
+  // ---------- printing: one A4 page per person ----------
+  const TYPE_LABEL = { work: "Work", leave: "Paid leave", holiday: "Holiday", absent: "Absent" };
+  function sheetFor(emp, month) {
+    const s = summarise(emp, month), S = state.settings, recs = state.entries[emp.id] || {};
+    const [, mo] = month.split("-").map(Number);
+    const rows = daysOf(month).map((d) => {
+      const rec = recs[d.iso], r = calcDay(rec, d.off, emp);
+      const type = rec ? TYPE_LABEL[rec.type || "work"] : d.off ? "Weekly off" : `<span class="muted">Not entered</span>`;
+      // Regular paid time for the day (overtime has its own column).
+      const regular = r.status === "work" ? (d.off ? r.base : r.reg) : (r.paid || r.base || 0);
+      const timesShown = rec && (rec.type || "work") === "work";
+      return `<tr class="${d.off ? "off" : ""}${r.status === "absent" ? " abs" : ""}">
+        <td>${pad2(d.day)} ${MON[mo - 1]}</td><td>${DOW[d.dow]}</td><td>${type}</td>
+        <td>${timesShown ? fmt12(rec.in) : ""}</td><td>${timesShown ? fmt12(rec.out) : ""}</td>
+        <td class="num">${regular ? dur(regular) : r.status === "absent" ? "0h 00m" : ""}</td>
+        <td class="num">${r.ot ? "+" + dur(r.ot) : ""}</td>
+        <td class="note">${esc(r.note || "")}</td></tr>`;
+    }).join("");
+    const basis = isMonthly(emp) ? `Monthly salary ${inr.format(emp.rate || 0)}` : `Hourly rate ${inr2.format(emp.rate || 0)}`;
+    const box = (k, v, cls) => `<div${cls ? ` class="${cls}"` : ""}><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+    return `<section class="sheet">
+      <div class="sh-head">
+        <div><div class="sh-title">Salary statement · ${esc(monthLabel(month))}</div><div class="sh-name">${esc(emp.name)}</div>
+          <div class="sh-sub">${esc(basis)} · Shift ${esc(fmt12(S.defIn))} – ${esc(fmt12(S.defOut))} (${dur(S.paidHours * 60)} paid + ${S.lunchMin} min lunch)</div></div>
+        <div class="sh-meta">Printed ${esc(new Date().toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }))}</div>
+      </div>
+      <table>
+        <thead><tr><th>Date</th><th>Day</th><th>Type</th><th>Entry</th><th>Exit</th><th class="num">Paid</th><th class="num">Overtime</th><th>Note</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><td colspan="5">Total</td><td class="num">${dur(s.regular)}</td><td class="num">${s.ot ? "+" + dur(s.ot) : "0h 00m"}</td><td></td></tr></tfoot>
+      </table>
+      <div class="sh-sum">
+        ${box("Days in month", calDays(month))}${box("Days worked", s.daysWorked)}${box("Paid leave / holidays", s.leaveDays)}${box("Weekly offs paid", s.offDays)}
+        ${box("Absent", s.absentDays + (s.absentCut ? ` (−${inr.format(Math.round(s.absentCut))})` : ""), s.absentDays ? "neg" : "")}${box("Paid hours", dur(s.regular))}${box("Overtime hours", dur(s.ot))}${box("Short hours", dur(s.short))}
+        ${box("Hourly rate", inr2.format(s.hourly))}${box("Overtime rate", inr2.format(s.otRate))}${box("Regular pay", inr2.format(s.regularPay))}${box("Overtime pay", inr2.format(s.otPay))}
+        ${box("Salary earned", inr.format(s.pay))}${box("Advance", s.advance ? "−" + inr.format(Math.round(s.advance)) : inr.format(0), s.advance ? "neg" : "")}${box("Net salary payable", inr.format(s.net), "total")}
+      </div>
+      ${s.advance ? `<div class="sh-adv"><b>Advances given:</b> ${advSorted(emp.id, month).map((a) => `${advDate(a.date, month)} ${inr.format(a.amount)}${a.note ? ` (${esc(a.note)})` : ""}`).join(" · ")} = <b>${inr.format(s.advance)}</b></div>` : ""}
+      ${s.issues ? `<div class="sh-warn">⚠ ${s.issues} day${s.issues > 1 ? "s have" : " has"} a missing entry or exit time (${s.issueDates.join(", ")}) and count as zero.</div>` : ""}
+      <div class="sh-sign"><div>Employee signature</div><div>Authorised signature</div></div>
+    </section>`;
+  }
+  function summarySheet(month) {
+    let tPay = 0, tOt = 0, tOtPay = 0, tAbs = 0, tDays = 0, tAdv = 0, tNet = 0;
+    const rows = state.employees.map((e) => {
+      const s = summarise(e, month);
+      tPay += s.pay; tOt += s.ot; tOtPay += s.otPay; tAbs += s.absentDays; tDays += s.daysWorked; tAdv += s.advance; tNet += s.net;
+      return `<tr><td><b>${esc(e.name)}</b></td><td>${isMonthly(e) ? inr.format(e.rate || 0) + "/month" : inr2.format(e.rate || 0) + "/hr"}</td>
+        <td class="num">${s.daysWorked}</td><td class="num">${s.absentDays}</td><td class="num">${s.leaveDays} + ${s.offDays} off</td>
+        <td class="num">${dur(s.regular)}</td><td class="num">${dur(s.ot)}</td><td class="num">${inr.format(Math.round(s.otPay))}</td><td class="num">${inr.format(s.pay)}</td>
+        <td class="num">${s.advance ? inr.format(Math.round(s.advance)) : "–"}</td><td class="num"><b>${inr.format(s.net)}</b></td></tr>`;
+    }).join("");
+    return `<section class="sheet"${state.employees.length > 40 ? ' style="break-inside:auto"' : ""}>
+      <div class="sh-head"><div><div class="sh-title">Salary summary</div><div class="sh-name">${esc(monthLabel(month))}</div>
+        <div class="sh-sub">${state.employees.length} employee${state.employees.length > 1 ? "s" : ""}</div></div>
+        <div class="sh-meta">Printed ${esc(new Date().toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }))}</div></div>
+      <table><thead><tr><th>Employee</th><th>Pay</th><th class="num">Days worked</th><th class="num">Absent</th><th class="num">Leave / off</th><th class="num">Paid hours</th><th class="num">Overtime</th><th class="num">OT pay</th><th class="num">Earned</th><th class="num">Advance</th><th class="num">Net payable</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><td colspan="2">Total</td><td class="num">${tDays}</td><td class="num">${tAbs}</td><td></td><td></td><td class="num">${dur(tOt)}</td><td class="num">${inr.format(Math.round(tOtPay))}</td><td class="num">${inr.format(tPay)}</td><td class="num">${tAdv ? inr.format(Math.round(tAdv)) : "–"}</td><td class="num">${inr.format(tNet)}</td></tr></tfoot></table>
+      <div class="sh-sign"><div>Prepared by</div><div>Approved by</div></div>
+    </section>`;
+  }
+  // Shrink any sheet that would run past one page (e.g. many long notes) so each person stays on one page.
+  function fitSheets(area) {
+    area.classList.add("measuring");
+    const probe = document.createElement("div");
+    probe.style.height = "275mm";               // A4 height minus the 10 mm margins, with a little room spare
+    area.appendChild(probe);
+    const maxH = probe.offsetHeight;
+    probe.remove();
+    $$(".sheet", area).forEach((sh) => {
+      if (sh.style.breakInside === "auto") return;
+      sh.style.zoom = "";
+      const h = sh.offsetHeight;
+      if (h > maxH) sh.style.zoom = String(Math.max(0.45, (maxH - 2) / h));
+    });
+    area.classList.remove("measuring");
+  }
+  function buildSheets(kind) {
+    const month = state.ui.month, area = $("#printArea");
+    if (kind === "summary") area.innerHTML = summarySheet(month);
+    else area.innerHTML = (kind === "all" ? state.employees : [currentEmp()]).filter(Boolean).map((e) => sheetFor(e, month)).join("");
+    fitSheets(area);
+    document.body.classList.add("print-sheets");
+  }
+  $("#printDd").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-print]");
+    if (!b) return;
+    if (b.dataset.print === "screen") { window.print(); return; }
+    if (!state.employees.length) { toast("Add employees first."); return; }
+    buildSheets(b.dataset.print);
+    window.print();
+  });
+  // Ctrl+P on the By employee tab prints that person's one-page sheet too.
+  window.addEventListener("beforeprint", () => {
+    if (!document.body.classList.contains("print-sheets") && state.ui.tab === "attendance" && currentEmp()) buildSheets("emp");
+  });
+  window.addEventListener("afterprint", () => { document.body.classList.remove("print-sheets"); $("#printArea").innerHTML = ""; });
+
+  // ---------- light / dark theme ----------
+  const THEME_KEY = "salary-calculator.theme";
+  const isDark = () => document.documentElement.dataset.theme
+    ? document.documentElement.dataset.theme === "dark"
+    : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  function paintThemeBtn() {
+    $("#themeBtn").innerHTML = isDark() ? SVG.sun : SVG.moon;
+    $("#themeBtn").title = isDark() ? "Switch to light mode" : "Switch to dark mode";
+  }
+  try { const t = localStorage.getItem(THEME_KEY); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) { /* default */ }
+  paintThemeBtn();
+  $("#themeBtn").addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* not remembered */ }
+    paintThemeBtn();
+  });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintThemeBtn);
+
+  // ---------- live 12-hour clock ----------
+  const clockEl = $("#liveClock");
+  let lastClock = "";
+  function tickClock() {
+    const d = new Date();
+    const html = `<b>${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}</b><span>${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</span>`;
+    if (html !== lastClock) { clockEl.innerHTML = html; lastClock = html; }
+  }
+  tickClock(); setInterval(tickClock, 1000);
+
+  // =====================================================================
+  //  Backups: a copy of everything, daily and on every change, kept 6 months
+  // =====================================================================
+  const BK_MONTHS = 6;
+  const BK_PREFIX = "bk|" + PAGE_PATH + "|";           // backups of THIS copy of the page only
+  const BK_FILE_RE = /^salary-backup-(\d{4}-\d{2}-\d{2})(?:-([a-z-]+)-(\d{2})(\d{2})(\d{2}))?\.json$/;
+  let backupTimer = null;
+  const BK_KIND = { auto: ["Automatic", "auto"], manual: ["Manual", "manual"], "before-restore": ["Before restore", "pre"], "before-delete": ["Before delete", "pre"], "before-change": ["Before a big change", "pre"] };
+
+  function cutoffIso() {
+    const d = new Date(); d.setMonth(d.getMonth() - BK_MONTHS);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  }
+  const hasData = (st) => !!(st && Array.isArray(st.employees) && st.employees.length);
+  function countDays(st) { let n = 0; for (const k in (st && st.entries) || {}) n += Object.keys(st.entries[k] || {}).length; return n; }
+  function bkFileName(rec) {
+    if (rec.kind === "auto") return `salary-backup-${rec.date}.json`;
+    const d = new Date(rec.ts);
+    return `salary-backup-${rec.date}-${rec.kind}-${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}.json`;
+  }
+  async function listBackups() {
+    const all = await idbDo("readonly", (s) => s.getAll(IDBKeyRange.bound(BK_PREFIX, BK_PREFIX + " ")));
+    return (all || []).sort((a, b) => b.ts - a.ts);
+  }
+  async function writeBackupFile(rec, onlyIfMissing) {
+    if (!bkDir || bkDirState !== "connected") return;
+    try {
+      const name = bkFileName(rec);
+      if (onlyIfMissing) { try { await bkDir.getFileHandle(name); return; } catch (e) { /* not there yet: write it */ } }
+      const fh = await bkDir.getFileHandle(name, { create: true });
+      const w = await fh.createWritable();
+      await w.write(JSON.stringify(rec.data, null, 2));
+      await w.close();
+      bkLastFile = new Date();
+    } catch (e) {
+      bkDirState = e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "needs-permission" : "error";
+      console.warn("Writing the backup file failed:", e);
+    }
+  }
+  async function listFolderBackups() {
+    const out = [];
+    if (!bkDir || bkDirState !== "connected") return out;
+    try {
+      for await (const [name, h] of bkDir.entries()) {
+        const m = h.kind === "file" && BK_FILE_RE.exec(name);
+        if (m) out.push({ name, handle: h, date: m[1], kind: m[2] || "auto", hms: m[3] ? [+m[3], +m[4], +m[5]] : null });
+      }
+    } catch (e) { console.warn("Reading the backups folder failed:", e); }
+    return out;
+  }
+  async function readBackupFile(handle) {
+    const f = await handle.getFile();
+    return { data: JSON.parse((await f.text()).replace(/^﻿/, "")), modified: f.lastModified };
+  }
+  // Only ever touches files this page made (salary-backup-YYYY-MM-DD....json) that are older than 6 months.
+  async function pruneBackupFiles(cut) {
+    for (const f of await listFolderBackups()) {
+      if (f.date < cut) { try { await bkDir.removeEntry(f.name); } catch (e) { console.warn("Removing an old backup file failed:", e); } }
+    }
+  }
+  async function pruneBackups() {
+    const cut = cutoffIso();
+    for (const r of await listBackups()) if (r.date < cut) await idbDel(BK_PREFIX + r.id);
+    await pruneBackupFiles(cut);
+  }
+  // kind: auto (one per day, refreshed as you work) | manual | before-restore | before-delete | before-change
+  async function putBackup(kind) {
+    if (!hasData(state)) return null;           // never replace a good backup with an empty one
+    const now = new Date(), date = todayIso();
+    const id = kind === "auto" ? `auto-${date}` : `${kind}-${now.getTime()}`;
+    const rec = { id, kind, date, ts: now.getTime(), employees: state.employees.length, days: countDays(state), data: JSON.parse(JSON.stringify(state)) };
+    if (kind === "auto") {
+      // If today's data just shrank (someone deleted an employee or cleared a month), keep the fuller copy too.
+      const old = await idbGet(BK_PREFIX + id);
+      if (old && (rec.employees < old.employees || rec.days < old.days - 3)) {
+        const keep = { ...old, id: `before-change-${old.ts}`, kind: "before-change" };
+        await idbSet(BK_PREFIX + keep.id, keep);
+        await writeBackupFile(keep);
+      }
+    }
+    await idbSet(BK_PREFIX + id, rec);
+    await writeBackupFile(rec);
+    await pruneBackups();
+    return rec;
+  }
+  function scheduleBackup() { clearTimeout(backupTimer); backupTimer = setTimeout(flushBackup, 15000); }
+  async function flushBackup() {
+    clearTimeout(backupTimer); backupTimer = null;
+    try { await putBackup("auto"); } catch (e) { console.warn("Backup failed:", e); }
+    if (state.ui.tab === "backups") renderBackups();
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && backupTimer) flushBackup(); });
+  async function copyBackupsToFolder() {
+    try { for (const r of await listBackups()) await writeBackupFile(r, true); await pruneBackupFiles(cutoffIso()); }
+    catch (e) { console.warn("Copying backups to the folder failed:", e); }
+  }
+
+  // ---------- protecting the data: inside this file + a backups folder next to it ----------
+  async function stashBackup(data, kind) {
+    const now = new Date();
+    const rec = { id: `${kind}-${now.getTime()}`, kind, date: todayIso(), ts: now.getTime(), employees: data.employees.length, days: countDays(data), data };
+    await idbSet(BK_PREFIX + rec.id, rec);
+    await writeBackupFile(rec);
+  }
+  // The chosen file may already hold data (e.g. after the browser was cleared, or a copy opened from somewhere else).
+  // Never overwrite newer data silently: keep it as a backup and offer to load it.
+  async function checkFileBeforeWriting(handle) {
+    try {
+      const text = await (await handle.getFile()).text();
+      const m = /<script id="saved-data" type="application\/json">([\s\S]*?)<\/script>/.exec(text);
+      const d = m ? JSON.parse(m[1].trim() || "null") : null;
+      if (!hasData(d)) return;
+      const newer = (Number(d.savedAt) || 0) > (Number(state.savedAt) || 0);
+      if (!newer && hasData(state)) return;
+      await stashBackup(d, "before-change");
+      const when = new Date(Number(d.savedAt) || Date.now()).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
+      if (confirm(`${handle.name} already holds data saved on ${when} (${d.employees.length} employee${d.employees.length > 1 ? "s" : ""}, ${countDays(d)} days entered). That's newer than what's open now.
+
+OK = load the data from the file (recommended)
+Cancel = replace it with what's open now (the file's data is kept in Backups either way)`)) {
+        try { await putBackup("before-restore"); } catch (e) { /* nothing open to keep */ }
+        state = normalise(d); state.ui.day = todayIso(); state.ui.month = thisMonth();
+        persistLocal(); render();
+        toast(`Loaded the data from ${handle.name}.`);
+      }
+    } catch (e) { console.warn("Couldn't read the chosen file first:", e); }
+  }
+  // Browsers may not use the whole Desktop / Documents / Downloads folder, only folders inside them.
+  const IN_BLOCKED_FOLDER = /^(desktop|documents|my documents|downloads)$/i.test(PAGE_FOLDER);
+  const grantOf = async (h) => { try { return (await h.queryPermission({ mode: "readwrite" })) === "granted" ? "connected" : "needs-permission"; } catch (e) { return "error"; } };
+  // Handles taken fresh from the folder share its permission, so one "Allow" covers the file and the backups.
+  async function deriveFromHome() {
+    if (!homeDir || (await grantOf(homeDir)) !== "connected") return;
+    try { fileHandle = await homeDir.getFileHandle(PAGE_NAME); } catch (e) { /* the file was renamed or moved */ }
+    try {
+      const b = await homeDir.getDirectoryHandle("backups", { create: true });
+      if (!bkDir || (await bkDir.isSameEntry(b))) bkDir = b;
+    } catch (e) { /* keep what we have */ }
+  }
+  async function refreshPermissions() {
+    await deriveFromHome();
+    if (fileHandle) fileState = await grantOf(fileHandle);
+    if (bkDir) bkDirState = await grantOf(bkDir);
+  }
+  async function resumeAll() {
+    try {
+      if (homeDir) await homeDir.requestPermission({ mode: "readwrite" });
+      await refreshPermissions();
+      if (fileHandle && fileState !== "connected") { await fileHandle.requestPermission({ mode: "readwrite" }); fileState = await grantOf(fileHandle); }
+      if (bkDir && bkDirState !== "connected") { await bkDir.requestPermission({ mode: "readwrite" }); bkDirState = await grantOf(bkDir); }
+    } catch (e) { console.warn("Asking for permission failed:", e); }
+    if (fileState === "connected") await flushFile();
+    if (bkDirState === "connected") await copyBackupsToFolder();
+    toast(fileState === "connected" ? `Saving inside ${PAGE_NAME} again.` : "Permission not given. Entries are still saved in this browser for now.");
+    renderSaveStatus(); renderProtectDlg();
+    if (state.ui.tab === "backups") renderBackups();
+  }
+  // One go: pick the folder this file is in -> the page saves into itself and into <folder>/backups.
+  async function protectData() {
+    let dir;
+    try { dir = await window.showDirectoryPicker({ id: "salary-calculator-home", mode: "readwrite" }); }
+    catch (e) {
+      if (e && e.name === "AbortError") return;
+      toast(`The browser didn't allow that folder (${e && e.message ? e.message : e}). Use the two steps below instead.`, 8000);
+      return;
+    }
+    let fh;
+    try { fh = await dir.getFileHandle(PAGE_NAME); }
+    catch (e) { toast(`"${PAGE_NAME}" isn't in the folder "${dir.name}". Choose the folder that has this file in it, or use the two steps below.`, 9000); return; }
+    homeDir = dir; fileHandle = fh; fileState = "connected";
+    try { bkDir = await dir.getDirectoryHandle("backups", { create: true }); bkDirState = "connected"; } catch (e) { bkDirState = "error"; }
+    try {
+      await idbSet(pk("homeDir"), dir); await idbSet(pk("fileHandle"), fh);
+      if (bkDir) await idbSet(pk("backupDir"), bkDir);
+    } catch (e) { /* remembered for this visit only */ }
+    await checkFileBeforeWriting(fh);
+    await flushFile();
+    await copyBackupsToFolder();
+    try { await putBackup("auto"); } catch (e) { /* nothing to back up yet */ }
+    renderSaveStatus(); renderProtectDlg();
+    if (state.ui.tab === "backups") renderBackups();
+    if (fileState === "connected") {
+      $("#protectDlg").close();
+      toast(`Done. Your data is now saved inside ${PAGE_NAME}, with daily backups in the "backups" folder next to it. Clearing the browser can't erase it now.`, 9000);
+    } else toast("Couldn't write to the file. Try the two steps instead.");
+  }
+  async function chooseBackupFolder() {
+    try {
+      const picked = await window.showDirectoryPicker({ id: "salary-calculator-backups", mode: "readwrite" });
+      bkDir = picked.name.toLowerCase() === "backups" ? picked : await picked.getDirectoryHandle("backups", { create: true });
+      bkDirState = "connected";
+      try { await idbSet(pk("backupDir"), bkDir); } catch (e) { /* remembered for this visit only */ }
+      await copyBackupsToFolder();
+      try { await putBackup("auto"); } catch (e) { /* nothing to back up yet */ }
+      if (bkDirState === "connected") toast(`Done. Backups are now also saved as files in the "${bkDir.name}" folder.`, 6000);
+      else toast("Couldn't write to that folder. Try choosing it again.");
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      toast(`The browser didn't allow that folder (${e && e.message ? e.message : e}). Choose a folder inside it instead, or make a new one called backups.`, 9000);
+    }
+    renderSaveStatus(); renderProtectDlg();
+    if (state.ui.tab === "backups") renderBackups();
+  }
+  function renderProtectDlg() {
+    const body = $("#protectBody");
+    const fileOk = fileState === "connected", bkOk = bkDirState === "connected";
+    const quick = canDir && !IN_BLOCKED_FOLDER
+      ? `<div class="quick"><div><b>Quickest:</b> choose the folder this file is in${PAGE_FOLDER ? ` (the folder called <b>${esc(PAGE_FOLDER)}</b>)` : ""}. Both steps below are then done in one go.</div><button class="primary" data-p="quick">Choose this file's folder</button></div>`
+      : "";
+    const blockedTip = IN_BLOCKED_FOLDER
+      ? `<div class="banner">This file sits directly in your <b>${esc(PAGE_FOLDER)}</b> folder, and browsers aren't allowed to use that whole folder. Best: make a folder of its own (for example <b>${esc(PAGE_FOLDER)}\\Salary Calculator</b>), move this file into it, open it from there and come back here. Or do the two steps below.</div>`
+      : "";
+    body.innerHTML = `
+      <p>Until this is set up, your entries are stored only in this browser. Clearing the browser's history or data would erase them.</p>
+      <p>Set it up once and everything is also saved <b>inside this file</b> (${esc(PAGE_NAME)}), with a daily backup file in a <b>backups</b> folder. Both stay safe when browser data is cleared, and you can copy them to another computer.</p>
+      ${quick}${blockedTip}
+      <div class="steps">
+        <div class="step${fileOk ? " done" : ""}"><span class="num">${fileOk ? "✓" : "1"}</span>
+          <div class="grow"><b>Save inside this file</b><div class="muted">In the window that opens, select <b>${esc(PAGE_NAME)}</b>, click <b>Save</b>, then <b>Yes</b> to replace it.</div></div>
+          <button data-p="file"${canFile ? "" : " disabled"}>${fileOk ? "Choose again" : "Choose file"}</button></div>
+        <div class="step${bkOk ? " done" : ""}"><span class="num">${bkOk ? "✓" : "2"}</span>
+          <div class="grow"><b>Daily backup files</b><div class="muted">Choose where to keep them; a folder called <b>backups</b> is made there (or pick one already called backups).${IN_BLOCKED_FOLDER ? ` On the ${esc(PAGE_FOLDER)}: click <b>New folder</b>, name it backups and select it.` : ""}</div></div>
+          <button data-p="bk"${canDir ? "" : " disabled"}>${bkOk ? "Change" : "Choose folder"}</button></div>
+      </div>
+      ${fileOk && bkOk ? `<div class="banner ok">All set. Your data now survives clearing the browser.</div>` : ""}`;
+  }
+  function openProtect() { renderProtectDlg(); $("#protectDlg").showModal(); }
+  $("#protectBody").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-p]");
+    if (!b) return;
+    if (b.dataset.p === "quick") protectData();
+    else if (b.dataset.p === "file") connectFile();
+    else if (b.dataset.p === "bk") chooseBackupFolder();
+  });
+  $("#protectClose").addEventListener("click", () => $("#protectDlg").close());
+  $("#protectBar").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-save]");
+    if (b) b.dataset.save === "resume" ? resumeAll() : openProtect();
+  });
+
+  // ---------- Backups tab ----------
+  const fmtDate = (iso) => longDate(iso);
+  const shortDate = (iso) => fmtDate(iso).replace(/^\w+, /, "");
+  const fmtTime = (ts) => new Date(ts).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+  const WHERE = { both: "Browser + folder", browser: "This browser", folder: "Backups folder" };
+  let bkRows = [];
+  async function renderBackups() {
+    const tbody = $("#bkTable tbody");
+    let list = [];
+    try { list = await listBackups(); } catch (e) { list = []; }
+    const files = await listFolderBackups();
+    if (state.ui.tab !== "backups") return;
+    const onDisk = new Map(files.map((f) => [f.name, f]));
+    const rows = list.map((r) => ({ id: r.id, name: bkFileName(r), date: r.date, ts: r.ts, kind: r.kind, employees: r.employees, days: r.days, where: onDisk.has(bkFileName(r)) ? "both" : "browser" }));
+    const known = new Set(rows.map((x) => x.name));
+    const extra = await Promise.all(files.filter((f) => !known.has(f.name)).map(async (f) => {
+      try {
+        const { data, modified } = await readBackupFile(f.handle);
+        const [y, mo, d] = f.date.split("-").map(Number);
+        const ts = f.hms ? new Date(y, mo - 1, d, ...f.hms).getTime() : modified;
+        return { id: "", name: f.name, date: f.date, ts, kind: f.kind, employees: (data.employees || []).length, days: countDays(data), where: "folder" };
+      } catch (e) { return { id: "", name: f.name, date: f.date, ts: 0, kind: f.kind, employees: "?", days: "?", where: "folder" }; }
+    }));
+    bkRows = rows.concat(extra).sort((a, b) => b.ts - a.ts || (a.date < b.date ? 1 : -1));
+    $("#bkStats").innerHTML = [
+      ["Backups kept", bkRows.length],
+      ["Latest", bkRows.length ? `${shortDate(bkRows[0].date)} · ${fmtTime(bkRows[0].ts)}` : "none yet"],
+      ["Oldest", bkRows.length ? shortDate(bkRows[bkRows.length - 1].date) : "none yet"],
+      ["Older than this is deleted", shortDate(cutoffIso()), "", true],
+    ].map(([k, v, cls, hl]) => `<div class="stat${hl ? " hl" : ""}"><div class="k">${esc(k)}</div><div class="v ${cls || ""}" style="font-size:${hl ? 17 : 16}px">${esc(v)}</div></div>`).join("");
+    tbody.innerHTML = bkRows.length ? bkRows.map((r, i) => {
+      const [label, cls] = BK_KIND[r.kind] || [r.kind, "auto"];
+      return `<tr>
+        <td><b>${esc(fmtDate(r.date))}</b></td><td>${r.ts ? esc(fmtTime(r.ts)) : ""}</td>
+        <td><span class="pill ${cls}">${esc(label)}</span></td>
+        <td class="muted">${WHERE[r.where]}</td>
+        <td class="num">${r.employees}</td><td class="num">${r.days}</td>
+        <td class="noprint" style="text-align:right">
+          <button class="icon" data-bk="restore" data-i="${i}">Restore</button>
+          <button class="icon" data-bk="download" data-i="${i}">Download</button>
+          <button class="icon danger" data-bk="delete" data-i="${i}">Delete</button>
+        </td></tr>`;
+    }).join("") : `<tr><td colspan="7" class="empty">No backups yet. One is made automatically as soon as you add an employee.</td></tr>`;
+
+    const box = $("#bkFolder");
+    const where = bkDir ? `<b>${esc(bkDir.name)}</b>${homeDir ? ` folder next to <b>${esc(PAGE_NAME)}</b>` : " folder"}` : "";
+    if (bkDirState === "unsupported") box.innerHTML = `<span class="muted">Backup files on your computer need Chrome or Edge. Backups are still kept inside this browser, but clearing the browser would erase them.</span>`;
+    else if (bkDirState === "connected") box.innerHTML = `<span class="pill manual">Backup files on</span><span class="grow">A backup file is saved in the ${where} every day${bkLastFile ? " · last written " + esc(fmtTime(bkLastFile)) : ""}. These files survive clearing the browser. Files older than 6 months are removed.</span><button id="bkFolderBtn">Change folder</button>`;
+    else if (bkDirState === "needs-permission") box.innerHTML = `<span class="pill pre">One click needed</span><span class="grow">Let the page keep saving backup files in the ${where}.</span><button class="primary" id="bkResumeBtn">Resume saving</button>`;
+    else box.innerHTML = `<span class="pill pre">Browser only</span><span class="grow">Right now backups live only in this browser, so clearing the browser would erase them. Set up a <b>backups</b> folder to keep real files.</span><button class="primary" id="bkSetupBtn">Set up backup files</button>`;
+  }
+  $("#bkNow").addEventListener("click", async () => {
+    if (!hasData(state)) { toast("Add an employee first. There's nothing to back up yet."); return; }
+    try { await putBackup("manual"); toast(bkDirState === "connected" ? "Backup saved, also as a file." : "Backup saved in this browser."); } catch (e) { toast("Couldn't save the backup in this browser."); }
+    renderBackups();
+  });
+  $("#bkFolder").addEventListener("click", (e) => {
+    if (e.target.closest("#bkFolderBtn")) chooseBackupFolder();
+    else if (e.target.closest("#bkResumeBtn")) resumeAll();
+    else if (e.target.closest("#bkSetupBtn")) openProtect();
+  });
+  async function backupData(row) {
+    if (row.id) { const rec = await idbGet(BK_PREFIX + row.id); if (rec) return rec.data; }
+    if (bkDir && bkDirState === "connected") return (await readBackupFile(await bkDir.getFileHandle(row.name))).data;
+    throw new Error("backup not found");
+  }
+  $("#bkTable tbody").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-bk]");
+    const row = b && bkRows[+b.dataset.i];
+    if (!row) return;
+    const when = `${fmtDate(row.date)}${row.ts ? ", " + fmtTime(row.ts) : ""}`;
+    if (b.dataset.bk === "delete") {
+      if (!confirm(`Delete the backup from ${when}${row.where !== "browser" ? " (including its file in the backups folder)" : ""}? This can't be undone.`)) return;
+      if (row.id) await idbDel(BK_PREFIX + row.id);
+      if (row.where !== "browser" && bkDir) { try { await bkDir.removeEntry(row.name); } catch (err) { /* already gone */ } }
+      renderBackups(); return;
+    }
+    let data;
+    try { data = await backupData(row); if (!data || !Array.isArray(data.employees)) throw new Error("not a backup"); }
+    catch (err) { toast("That backup can't be read."); renderBackups(); return; }
+    if (b.dataset.bk === "download") {
+      download(`salary-calculator-backup-${row.date}.json`, JSON.stringify(data, null, 2), "application/json");
+    } else if (b.dataset.bk === "restore") {
+      if (!confirm(`Replace everything with the backup from ${when} (${data.employees.length} employees, ${countDays(data)} days entered)?\n\nYour current data is backed up first, so you can undo this.`)) return;
+      try { await putBackup("before-restore"); } catch (err) { /* carry on */ }
+      state = normalise(data); state.ui.day = todayIso(); state.ui.month = thisMonth(); state.ui.tab = "backups";
+      save(); render(); toast("Backup restored.");
+    }
+  });
+
+  // ---------- start-up: reconnect to the file / folders, take today's backup ----------
+  (async () => {
+    try {
+      if (canFile || canDir) {
+        homeDir = (await idbGet(pk("homeDir"))) || null;
+        fileHandle = (await idbGet(pk("fileHandle"))) || fileHandle;
+        bkDir = (await idbGet(pk("backupDir"))) || null;
+        // Saved by an older version under one shared name: only this page's own copy may take them over.
+        if (fromFile) {
+          const oldFile = await idbGet("fileHandle");
+          if (!fileHandle && oldFile && oldFile.name && oldFile.name.toLowerCase() === PAGE_NAME.toLowerCase()) { fileHandle = oldFile; await idbSet(pk("fileHandle"), oldFile); await idbDel("fileHandle"); }
+          const oldDir = await idbGet("backupDir");
+          if (!bkDir && oldDir) { bkDir = oldDir; await idbSet(pk("backupDir"), oldDir); await idbDel("backupDir"); }
+        }
+        await refreshPermissions();
+        if (fileState === "connected" && dirty) flushFile();
+      }
+      if (fromFile) {
+        const legacy = await idbDo("readonly", (s) => s.getAll(IDBKeyRange.bound("bk:", "bk: ")));
+        for (const r of legacy || []) { await idbSet(BK_PREFIX + r.id, r); await idbDel("bk:" + r.id); }
+      }
+    } catch (e) { console.warn("Reconnecting failed:", e); }
+    try {
+      if (!(await idbGet(BK_PREFIX + "auto-" + todayIso()))) await putBackup("auto"); else await pruneBackups();
+    } catch (e) { console.warn("Startup backup failed:", e); }
+    renderSaveStatus();
+    if (state.ui.tab === "backups") renderBackups();
+    // Browser data was cleared (or this is a new computer) but the file carried the data: say so.
+    if (useFile && !fromBrowser && hasData(state)) toast(`Your data was loaded from inside ${PAGE_NAME}.`, 6000);
+  })();
+
+  // ---------- start ----------
+  $$(".tabs button").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+  document.addEventListener("click", (ev) => {
+    const g = ev.target.closest("[data-goto]");
+    if (g) setTab(g.dataset.goto);
+  });
+  // Opens on Daily entry every time (that's the everyday job); Employees if there's nobody yet.
+  setTab(state.employees.length ? "daily" : "employees");
+})();
+</script>
+</body>
+</html>
